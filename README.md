@@ -14,7 +14,7 @@ Abra `http://127.0.0.1:8787/`. O módulo de IA inicia em modo simulado; veja o [
 
 ## Publicar na Vercel
 
-O [guia de deploy](docs/DEPLOY.md) descreve a configuração inicial dos secrets e o fluxo automático: validação nos PRs e publicação em produção após merge em `main`.
+O [guia de deploy](docs/DEPLOY.md) descreve a autenticação automática do GitHub Actions com tokens temporários da Vercel e o fluxo de publicação: validação nos PRs e produção após merge em `main`.
 
 ```bash
 npm ci --ignore-scripts

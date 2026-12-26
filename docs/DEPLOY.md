@@ -4,6 +4,8 @@ O deploy publica o editor como site estático. O build copia somente o HTML, os 
 
 ## Configuração inicial
 
+O projeto [studio-design-teste](https://vercel.com/studio-b1ae/studio-design-teste) já foi criado no workspace Studio. As variáveis e a política de autenticação abaixo permitem sua publicação pelo GitHub Actions.
+
 1. Na Vercel, crie ou vincule um projeto a este repositório. Use a raiz do repositório como **Root Directory** e **Other** como framework. O `vercel.json` define o build e a saída `dist/`.
 2. Com Node.js 24, autentique e vincule o projeto localmente:
 
@@ -14,20 +16,24 @@ O deploy publica o editor como site estático. O build copia somente o HTML, os 
    ```
 
 3. Em `.vercel/project.json`, consulte `orgId` e `projectId`.
-4. Crie um token na [Vercel](https://vercel.com/account/tokens), de preferência limitado a este projeto.
-5. No GitHub, cadastre os três **Repository secrets** em **Settings → Secrets and variables → Actions**:
+4. Configure uma [política OIDC da Vercel](https://vercel.com/docs/cli/oidc) que permita ao GitHub Actions receber tokens temporários para o projeto. A política `studio-design-github-actions-production` já foi criada para este repositório.
+5. No GitHub, cadastre as três **Repository variables** em **Settings → Secrets and variables → Actions → Variables**:
 
-   | Secret | Valor |
+   | Variável | Valor |
    | --- | --- |
-   | `VERCEL_TOKEN` | Token de acesso da Vercel |
    | `VERCEL_ORG_ID` | `orgId` do projeto vinculado |
    | `VERCEL_PROJECT_ID` | `projectId` do projeto vinculado |
+   | `VERCEL_OIDC_POLICY_ID` | ID da política OIDC (`pol_…`) |
 
-   Você também pode cadastrá-los interativamente com `gh secret set NOME_DO_SECRET --repo pietrooxzw-dot/Studio-design-teste`. Os valores não devem entrar no Git.
+   Esses IDs identificam os recursos. A action oficial `vercel/authenticate-cli-action` emite e exporta `VERCEL_TOKEN` durante o job de produção.
 
 6. Habilite GitHub Actions no repositório. Depois do merge deste PR em `main`, o workflow valida o projeto e realiza o primeiro deploy de produção. Também é possível executar **CI e deploy na Vercel → Run workflow**, selecionando `main`.
 
-O ambiente `production` aparece no GitHub Actions. Se houver secrets próprios nesse ambiente, eles prevalecem sobre os secrets do repositório.
+O ambiente `production` aparece no GitHub Actions. Somente o job de deploy recebe a permissão `id-token: write`.
+
+A política exige o emissor `https://token.actions.githubusercontent.com`, audience `https://github.com/pietrooxzw-dot`, repositório `pietrooxzw-dot/Studio-design-teste`, branch `refs/heads/main`, workflow `.github/workflows/ci-cd.yml` na `main` e ambiente `production`. Seu escopo cobre somente o projeto `studio-design-teste`, com as permissões derivadas dos comandos `deploy` e `env pull (production)`. O token expira em 10 minutos por padrão.
+
+Ao renomear o repositório, a branch, o workflow ou o ambiente, atualize essas condições na política. Ao recriar o projeto ou a política, atualize as variáveis do GitHub.
 
 ## Fluxo automático
 
@@ -36,7 +42,7 @@ O ambiente `production` aparece no GitHub Actions. Se houver secrets próprios n
 - Push ou merge em `main`: após a validação, deploy de produção.
 - Execução manual na branch `main`: repete a validação e o deploy de produção.
 
-A URL fica no resumo da execução e no ambiente `production` do GitHub. A publicação ocorre somente a partir de `main`; o PR não publica alterações antes do merge.
+A URL fica no resumo da execução e no ambiente `production` do GitHub. A publicação ocorre somente a partir de `main`; o PR não publica alterações antes do merge. A primeira execução de produção após o merge também verifica a troca de tokens e a publicação na plataforma.
 
 O `vercel.json` desativa o deploy automático da integração Git da Vercel. Assim, o GitHub Actions controla a publicação e só faz deploy depois dos testes. Não é necessário manter dois fluxos de deploy.
 
@@ -59,4 +65,4 @@ npm test
 
 Para visualizar a saída estática, sirva `dist/` com um servidor HTTP. Para usar a IA local, use `npm start`.
 
-Referências: [configuração de projetos](https://vercel.com/docs/project-configuration/vercel-json) e [deploy com pipelines externos](https://vercel.com/docs/git/external-pipelines).
+Referências: [configuração de projetos](https://vercel.com/docs/project-configuration/vercel-json), [autenticação OIDC no CI/CD](https://vercel.com/docs/cli/oidc) e [deploy com pipelines externos](https://vercel.com/docs/git/external-pipelines).
