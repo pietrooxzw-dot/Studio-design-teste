@@ -1,0 +1,87 @@
+name: CI e deploy na Vercel
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    name: Validar projeto
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm run build
+      - run: npm test
+
+  deploy:
+    name: Publicar na Vercel
+    needs: validate
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_OIDC_POLICY_ID: ${{ vars.VERCEL_OIDC_POLICY_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - name: Verificar configuração da Vercel
+        shell: bash
+        run: |
+          for variable in VERCEL_ORG_ID VERCEL_PROJECT_ID VERCEL_OIDC_POLICY_ID; do
+            if [[ -z "${!variable}" ]]; then
+              printf '::error::Configure a variável %s em Settings > Secrets and variables > Actions > Variables.\n' "$variable"
+              exit 1
+            fi
+          done
+      - name: Instalar CLI da Vercel
+        run: npm install --global vercel@69.1.0
+      - name: Autenticar na Vercel com token temporário
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ vars.VERCEL_ORG_ID }}
+          policy: ${{ vars.VERCEL_OIDC_POLICY_ID }}
+          audience: https://github.com/pietrooxzw-dot
+      - name: Build e deploy
+        id: deploy
+        shell: bash
+        run: |
+          vercel pull --yes --environment=production
+          vercel build --prod
+          deployment_url="$(vercel deploy --prebuilt --prod --yes \
+            --meta githubDeployment=1 \
+            --meta githubCommitRef="$GITHUB_REF_NAME" \
+            --meta githubCommitSha="$GITHUB_SHA")"
+          printf 'url=%s\n' "$deployment_url" >> "$GITHUB_OUTPUT"
+          printf '### Deploy de produção\n\n%s\n' "$deployment_url" >> "$GITHUB_STEP_SUMMARY"
