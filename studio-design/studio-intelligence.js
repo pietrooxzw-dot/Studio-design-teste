@@ -1,5 +1,5 @@
-/* Studio Intelligence — interface (Etapa 30.1).
-   Módulo SEPARADO do editor: só conversa com o backend local (intelligence/) por HTTP.
+/* Studio Intelligence — interface local e online.
+   Módulo SEPARADO do editor: conversa com o backend da Studio Intelligence por HTTP.
    Nenhuma chave de API passa por aqui; o navegador nunca vê segredos. Todo texto vindo da API entra via textContent. */
 (function studioIntelligenceUI() {
     "use strict";
@@ -9,8 +9,11 @@
     var $ = function (id) { return document.getElementById(id); };
     var BACKEND_DEFAULT = "http://127.0.0.1:8787";
     var isFile = location.protocol === "file:";
+    var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
     var base = null;          // "" = mesma origem; ou endereço absoluto do backend local
-    var state = { online: false, status: null, conversationId: null, busy: false };
+    var state = { online: false, status: null, conversationId: null, history: [], busy: false };
+
+    function chatAvailable() { return state.online && state.status && (state.status.simulated || state.status.active.configured); }
 
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
@@ -32,7 +35,7 @@
     async function findBackend() {
         if (isFile) return false;                       // origem "null" é bloqueada de propósito pelo backend
         var candidates = /^https?:$/.test(location.protocol) ? [""] : [];
-        if (candidates.indexOf(BACKEND_DEFAULT) === -1) candidates.push(BACKEND_DEFAULT);
+        if (isLocal && candidates.indexOf(BACKEND_DEFAULT) === -1) candidates.push(BACKEND_DEFAULT);
         for (var i = 0; i < candidates.length; i++) {
             try {
                 base = candidates[i];
@@ -54,7 +57,10 @@
         row("Provedor", a.label);
         row("Modelo", a.model || "—");
         row("Chave", a.kind === "simulated" ? "Não necessária" : (a.needsKey ? (a.configured ? "Configurada no servidor" : "Não configurada") : "Não necessária"));
-        row("Uso remoto hoje", state.status.limits.remoteRequestsToday + " de " + state.status.limits.dailyRequestLimit);
+        if (state.status.mode === "cloud") {
+            row("Conversa", "Contexto mantido enquanto esta página estiver aberta");
+            row("Disponibilidade", "Sujeita à cota do Gemini");
+        } else row("Uso remoto hoje", state.status.limits.remoteRequestsToday + " de " + state.status.limits.dailyRequestLimit);
     }
 
     function renderRoadmap() {
@@ -78,6 +84,7 @@
         var row = $("siProviderRow"), sel = $("siProviderSelect"), note = $("siProviderNote");
         row.hidden = note.hidden = !state.online;
         if (!state.online) return;
+        row.hidden = state.status.canChangeProvider === false;
         sel.textContent = "";
         state.status.providers.forEach(function (p) {
             var o = el("option", null, p.label + (p.configured ? "" : " (não configurado)")); o.value = p.id; sel.appendChild(o);
@@ -89,16 +96,24 @@
 
     function render() {
         var online = state.online;
-        setPill($("siConnPill"), online ? "ok" : "off", online ? "Conectado" : "Backend desligado");
+        var ready = chatAvailable();
+        setPill($("siConnPill"), ready ? "ok" : "off", online ? (ready ? "Conectado" : "Configuração pendente") : "Sem conexão");
         $("siOffline").hidden = online;
         if (!online && isFile) {
             $("siOffline").querySelector("p:last-child").textContent = "Você abriu o arquivo direto do disco (file://). Por segurança, a IA só funciona quando o Studio Design é aberto pelo servidor local: http://127.0.0.1:8787/";
         }
-        $("siTest").disabled = !online;
-        $("siInput").disabled = !online; $("siSend").disabled = !online || state.busy;
+        if (!online && !isLocal && !isFile) {
+            $("siOffline").textContent = "O assistente está indisponível no momento. Tente atualizar em instantes.";
+        }
+        $("siTest").disabled = !ready;
+        $("siInput").disabled = !ready; $("siSend").disabled = !ready || state.busy;
         if (!online) setPill($("siModePill"), "idle", "Sem conexão");
+        else if (!ready) setPill($("siModePill"), "idle", "Assistente em configuração");
         else if (state.status.simulated) setPill($("siModePill"), "sim", "Modo simulado · sem IA real");
         else setPill($("siModePill"), "real", "IA real · " + state.status.active.label);
+        $("siPrivacyNote").textContent = online && state.status.active.id === "gemini"
+            ? "As mensagens são enviadas ao Google. No plano gratuito, o conteúdo pode ser usado para melhorar os produtos do Google. Sua prancheta não é enviada."
+            : "As mensagens são processadas pelo provedor selecionado. Sua prancheta não é enviada.";
         renderFacts(); renderProviders(); renderRoadmap();
     }
 
@@ -126,8 +141,13 @@
         addMessage("user", text);
         var pending = addMessage("assistant", "Pensando…", null); pending.classList.add("is-pending");
         try {
-            var r = await call("POST", "/chat", { message: text, conversationId: state.conversationId || undefined });
+            var body = { message: text, conversationId: state.conversationId || undefined };
+            if (state.status.contextMode === "client") body.messages = state.history;
+            var r = await call("POST", "/chat", body);
             state.conversationId = r.conversationId;
+            state.history.push({ role: "user", content: text.slice(0, 4000) }, { role: "assistant", content: r.reply.content.slice(0, 4000) });
+            state.history = state.history.slice(-12);
+            while (state.history.reduce(function (sum, message) { return sum + message.content.length; }, 0) > 12000) state.history.splice(0, 2);
             pending.remove();
             addMessage("assistant", r.reply.content, (r.reply.simulated ? "SIMULADO" : r.reply.provider) + " · " + r.reply.model);
             if (state.online) { try { state.status = await call("GET", "/status", undefined, 5000); renderFacts(); } catch (e) { /* ignora */ } }
@@ -136,13 +156,13 @@
             var m = addMessage("assistant", e.name === "AbortError" ? "A resposta demorou demais." : (e.message || "Falha ao falar com o backend."), "ERRO");
             m.classList.add("is-error");
             if (e instanceof TypeError) { state.online = false; render(); }
-        } finally { state.busy = false; $("siSend").disabled = !state.online; $("siInput").focus(); }
+        } finally { state.busy = false; $("siSend").disabled = !chatAvailable(); if (chatAvailable()) $("siInput").focus(); }
     }
 
     $("siForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
         var text = $("siInput").value.trim();
-        if (!text || state.busy || !state.online) return;
+        if (!text || state.busy || !chatAvailable()) return;
         $("siInput").value = "";
         send(text);
     });
@@ -151,6 +171,7 @@
     });
     $("siNewChat").addEventListener("click", function () {
         state.conversationId = null;
+        state.history = [];
         var box = $("siMessages"); box.textContent = "";
         box.appendChild(el("p", "si-empty", "Nova conversa iniciada."));
     });
@@ -162,7 +183,7 @@
     });
     $("siProviderSelect").addEventListener("change", async function () {
         var out = $("siTestResult");
-        try { await call("PUT", "/settings", { provider: this.value }); state.status = await call("GET", "/status", undefined, 5000); out.textContent = "Provedor alterado."; out.dataset.ok = "1"; state.conversationId = null; }
+        try { await call("PUT", "/settings", { provider: this.value }); state.status = await call("GET", "/status", undefined, 5000); out.textContent = "Provedor alterado."; out.dataset.ok = "1"; state.conversationId = null; state.history = []; }
         catch (e) { out.textContent = "Não foi possível alterar: " + e.message; out.dataset.ok = "0"; }
         render();
     });

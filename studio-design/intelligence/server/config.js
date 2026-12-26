@@ -53,7 +53,11 @@ function loadConfig(env) {
     requestTimeoutMs: int(env.SI_REQUEST_TIMEOUT_MS, 60000, 1000, 300000),
     rateLimitPerMinute: int(env.SI_RATE_LIMIT_PER_MINUTE, 20, 1, 600),
     dailyRequestLimit: int(env.SI_DAILY_REQUEST_LIMIT, 200, 1, 100000),
-    defaultProvider: env.SI_PROVIDER || 'mock',
+    defaultProvider: env.SI_PROVIDER || (env.GEMINI_API_KEY ? 'gemini' : 'mock'),
+    gemini: {
+      apiKey: String(env.GEMINI_API_KEY || '').trim(),
+      model: env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+    },
     ollama: {
       baseUrl: env.SI_OLLAMA_URL || 'http://127.0.0.1:11434',
       model: env.SI_OLLAMA_MODEL || 'gemma3:4b'

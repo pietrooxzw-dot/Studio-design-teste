@@ -1,11 +1,25 @@
-# Studio Intelligence — backend (Etapa 30.1: fundação)
+# Studio Intelligence — Gemini online e backend local
 
 Backend **independente** da IA do Studio Design. Fica numa pasta própria e **não mistura código de IA com o editor**.
-Sem dependências externas (só Node.js ≥ 20; testado no Node 22). **Custo zero por padrão**: sem nenhuma configuração, roda no modo **simulado** (sem chave, sem internet, sem modelo).
+Sem dependências externas (Node.js ≥ 20). No modo local, sem configuração, roda no modo **simulado**. Na Vercel, usa o Gemini e fica indisponível até configurar a chave.
+
+## Gemini na Vercel
+
+1. Crie uma chave no [Google AI Studio](https://aistudio.google.com/api-keys), em um projeto sem faturamento ativado.
+2. Cadastre `GEMINI_API_KEY` como variável protegida em **Production** e **Preview** na Vercel. O padrão é `gemini-3.5-flash-lite`.
+3. Depois do deploy, abra **Studio Intelligence**, use **Atualizar** e **Testar provedor**, e envie uma mensagem.
+
+A função `api/intelligence.js` atende saúde, status, teste de conexão e chat em `/api/v1`. O contexto da conversa online fica na sessão do navegador; recarregar a página limpa esse contexto. A chave não é enviada ao navegador e não entra no build estático. O histórico persistente em arquivos é exclusivo do servidor local.
+
+O Gemini usa a API nativa `generateContent`. O teste de conexão consulta os metadados do modelo sem gerar texto. As chamadas de chat têm limite de saída de 1024 tokens e timeout; o modelo é definido pelo servidor, com opção `GEMINI_MODEL`. Não há fallback automático para outro modelo.
+
+O plano gratuito tem cotas do Google e pode usar o conteúdo para melhorar produtos. O limitador da função é por instância, sem contador global persistente. Veja [preços e condições](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite).
+
+Para usar o mesmo provedor localmente, configure `SI_PROVIDER=gemini`, `GEMINI_API_KEY` e, opcionalmente, `GEMINI_MODEL` no `.env` abaixo.
 
 ## O que existe nesta etapa
 - API local em `/api/v1`: saúde, status, troca de provedor, teste do provedor, conversa, histórico (backend).
-- Provedores plugáveis: **simulado**, **Ollama (modelo local)** e **API compatível com OpenAI** (Groq, Gemini, OpenRouter, LM Studio…).
+- Provedores plugáveis: **simulado**, **Gemini nativo**, **Ollama (modelo local)** e **API compatível com OpenAI** (Groq, Gemini, OpenRouter, LM Studio…).
 - Proteções: só aceita conexões do próprio computador, CORS restrito, limites de taxa e de uso diário, chaves só no servidor.
 - Página **Studio Intelligence** no menu do Studio Design (arquivos `studio-intelligence.js/.css`, fora do `script.js` do editor).
 

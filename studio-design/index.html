@@ -237,7 +237,7 @@
 
                     <div class="settings-group">
                         <h3>Privacidade e dados</h3>
-                        <p class="settings-note">Seus projetos, imagens e preferências ficam guardados somente neste navegador. O Studio Design não exige cadastro, não usa contas e funciona offline.</p>
+                        <p class="settings-note">Seus projetos, imagens e preferências ficam guardados somente neste navegador. O editor funciona offline. Ao usar o assistente de IA, as mensagens do chat são enviadas ao provedor selecionado.</p>
                         <div class="setting-row"><span><strong>Dados guardados</strong><small id="settingsStorageInfo">Calculando…</small></span></div>
                         <div class="setting-row"><span><strong>Apagar todos os dados locais</strong><small>Remove projetos, preferências e paletas deste navegador. Não pode ser desfeito.</small></span><button type="button" id="setClearData" class="settings-button danger">Apagar tudo…</button></div>
                     </div>
@@ -251,7 +251,7 @@
                     <div class="page-heading">
                         <span class="eyebrow">STUDIO INTELLIGENCE</span>
                         <h2>Assistente de design</h2>
-                        <p>Fundação da IA do Studio Design. Esta etapa entrega a estrutura e uma conversa de teste; os recursos de design virão em etapas futuras.</p>
+                        <p>Peça sugestões de cores, tipografia e composição. O assistente responde em texto; a análise da prancheta e a geração de imagens estão em preparação.</p>
                     </div>
                     <div class="si-grid">
                         <div class="si-col">
@@ -282,13 +282,14 @@ node server/index.js</pre>
                         </div>
                         <div class="si-col">
                             <div class="si-card si-chat">
-                                <div class="si-card-head"><h3>Conversa de teste</h3><button type="button" class="settings-button" id="siNewChat">Nova conversa</button></div>
+                                <div class="si-card-head"><h3>Converse com o assistente</h3><button type="button" class="settings-button" id="siNewChat">Nova conversa</button></div>
                                 <div class="si-badge-row"><span class="si-pill" id="siModePill" data-state="idle">Sem conexão</span></div>
-                                <div class="si-messages" id="siMessages" role="log" aria-live="polite"><p class="si-empty">Envie uma mensagem para testar a comunicação com o backend.</p></div>
+                                <div class="si-messages" id="siMessages" role="log" aria-live="polite"><p class="si-empty">Conte o que você quer criar e peça uma sugestão ao assistente.</p></div>
                                 <form class="si-compose" id="siForm">
                                     <textarea id="siInput" rows="2" maxlength="4000" placeholder="Pergunte sobre cores, tipografia, composição…" aria-label="Mensagem" disabled></textarea>
                                     <button type="submit" class="si-send" id="siSend" disabled>Enviar</button>
                                 </form>
+                                <p class="si-note" id="siPrivacyNote">As mensagens são processadas pelo provedor selecionado. Sua prancheta não é enviada.</p>
                             </div>
                         </div>
                     </div>

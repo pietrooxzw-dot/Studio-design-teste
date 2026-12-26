@@ -9,7 +9,8 @@ test('health e status no modo padrão (simulado, sem chave)', async function () 
     assert.equal((await api(s, 'GET', '/api/v1/health')).json.ok, true);
     const st = (await api(s, 'GET', '/api/v1/status')).json;
     assert.equal(st.active.id, 'mock'); assert.equal(st.simulated, true);
-    assert.equal(st.providers.length, 3);
+    assert.equal(st.providers.length, 4);
+    assert.ok(st.providers.some(function (provider) { return provider.id === 'gemini' && provider.configured === false; }));
     assert.ok(st.capabilities.some(function (c) { return c.id === 'image-generation' && c.available === false; }));
   } finally { await s.close(); }
 });

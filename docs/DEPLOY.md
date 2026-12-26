@@ -1,6 +1,6 @@
 # Deploy na Vercel
 
-O deploy publica o editor como site estático. O build copia somente o HTML, os dois CSS e os dois JavaScript para `dist/`. O backend de IA, os dados locais e os arquivos ZIP ficam fora da publicação.
+O deploy publica o editor como site estático e uma função Node.js para a Studio Intelligence. O build copia somente o HTML, os dois CSS e os dois JavaScript para `dist/`. A função `api/intelligence.js` é empacotada separadamente; dados locais, chaves e arquivos ZIP ficam fora dos arquivos públicos.
 
 ## Configuração inicial
 
@@ -48,9 +48,15 @@ O `vercel.json` desativa o deploy automático da integração Git da Vercel. Ass
 
 ## Studio Intelligence
 
-A IA atual usa um servidor que aceita conexões locais e persiste histórico em arquivos. Esse servidor continua disponível com `npm start`, em `http://127.0.0.1:8787/`, conforme o [guia da IA](../studio-design/intelligence/README.md).
+A versão online usa o Gemini pela função `api/intelligence.js`. O `vercel.json` encaminha `/api/v1/*` para essa função. Configure `GEMINI_API_KEY` em **Production** e **Preview**, como variável protegida. O modelo padrão é `gemini-3.5-flash-lite`; `GEMINI_MODEL` permite ajustar o modelo no servidor. O cliente não pode trocar o modelo ou o provedor online.
 
-A hospedagem estática da Vercel publica o editor; o chat permanece indisponível nessa versão online. Hospedar a IA exige uma adaptação separada de autenticação, persistência e acesso aos provedores. Variáveis de IA configuradas na Vercel não ativam o backend local automaticamente.
+As mensagens do chat são enviadas ao Google; a prancheta e as imagens do editor ficam no navegador. O contexto online é enviado pela sessão do navegador, com até 12 mensagens anteriores e um orçamento de 12 mil caracteres. Ele é limpo ao recarregar a página ou iniciar uma nova conversa. A função não grava histórico no disco da Vercel.
+
+O servidor local continua disponível com `npm start`, em `http://127.0.0.1:8787/`, e mantém o histórico em arquivos, conforme o [guia da IA](../studio-design/intelligence/README.md).
+
+Sem a chave, a interface mostra configuração pendente e o chat retorna `503`; não há resposta simulada ou fallback pago online. Erros de cota são exibidos como `429`. Cada chamada tem saída limitada a 1024 tokens e timeout de até 25 segundos. O limitador de 10 chamadas por minuto funciona por instância da função; a cota compartilhada do projeto é controlada pelo Google, não por um contador global da aplicação.
+
+Use um projeto Google AI Studio sem faturamento ativado para manter o uso dentro da cota gratuita. A disponibilidade e os limites variam por projeto e modelo. Consulte a [documentação de preços](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite). Geração de imagens e edição da prancheta por IA permanecem em preparação.
 
 Os projetos do editor são salvos no navegador e ficam associados à origem do site. Projetos da versão local não são transferidos automaticamente para o domínio da Vercel.
 
