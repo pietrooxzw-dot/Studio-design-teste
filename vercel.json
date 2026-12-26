@@ -4,6 +4,12 @@
   "installCommand": "npm ci --ignore-scripts",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/intelligence.js": { "maxDuration": 30 }
+  },
+  "rewrites": [
+    { "source": "/api/v1/:route*", "destination": "/api/intelligence?route=:route*" }
+  ],
   "git": {
     "deploymentEnabled": false
   }
