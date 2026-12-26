@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Design</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="studio-intelligence.css">
+</head>
+<body>
+
+    <section id="dashboardView" class="dashboard-view">
+        <div id="navBackdrop" class="nav-backdrop" hidden></div>
+        <header class="dashboard-topbar">
+            <button type="button" id="navToggle" class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="dashboardSidebar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            <div class="brand">
+                <span class="brand-icon">S</span>
+                <h1>STUDIO DESIGN</h1>
+            </div>
+            <div class="global-search" id="globalSearchBox" role="search">
+                <svg class="gs-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+                <input type="search" id="globalSearch" placeholder="Buscar modelos e projetos…" autocomplete="off" aria-label="Buscar modelos e projetos" aria-controls="searchResults" aria-expanded="false">
+                <kbd class="gs-hint">/</kbd>
+                <div class="search-results" id="searchResults" role="listbox" hidden></div>
+            </div>
+            <nav class="home-top-links" aria-label="Navegação da página inicial">
+                <a href="#aboutStudio">Conheça o Studio</a>
+                <a href="#featuresStudio">Recursos</a>
+                <a href="#modelsPage" data-open-models>Modelos</a>
+                <a href="#learningSection">Aprendizado</a>
+                <a href="#projectsPage" data-open-projects>Meus projetos</a>
+            </nav>
+            <button type="button" id="searchToggle" class="nav-toggle search-toggle" aria-label="Buscar" aria-expanded="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+            <button type="button" id="topCreateButton" class="top-create"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Novo projeto</span></button>
+        </header>
+
+        <div class="dashboard-layout">
+            <aside class="dashboard-sidebar" id="dashboardSidebar" aria-label="Menu principal">
+                <p class="sidebar-caption">PRINCIPAL</p>
+                <button class="dashboard-nav active" data-page="home"><span>⌂</span> Início</button>
+                <button class="dashboard-nav" data-page="models"><span>▤</span> Modelos</button>
+                <button class="dashboard-nav" data-page="projects"><span>▣</span> Meus projetos <em class="nav-count" id="navProjectCount" hidden></em></button>
+                <p class="sidebar-caption">CRIAR</p>
+                <button class="dashboard-nav" data-page="editor"><span>✦</span> Editor de logotipos</button>
+                <button class="dashboard-nav" data-page="home" data-scroll="featuresStudio"><span>⚙</span> Ferramentas e recursos</button>
+                <p class="sidebar-caption">INTELIGÊNCIA</p>
+                <button class="dashboard-nav" data-page="intelligence"><span class="si-nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></span> Studio Intelligence</button>
+                <p class="sidebar-caption">PREFERÊNCIAS</p>
+                <button class="dashboard-nav" data-page="settings"><span>⚙</span> Configurações</button>
+                <div class="sidebar-bottom">
+                    <div class="privacy-card">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                        <div><strong>Tudo fica com você</strong><small>Projetos salvos só neste navegador. Funciona offline, sem cadastro.</small></div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="dashboard-content">
+                <section id="homePage" class="dashboard-page home-redesign">
+                    <div class="home-welcome">
+                        <div>
+                            <span class="eyebrow">SEU ESPAÇO CRIATIVO</span>
+                            <h2>O que vamos criar hoje?</h2>
+                            <p>Comece por um formato, retome um projeto ou escolha um modelo pronto.</p>
+                        </div>
+                        <div class="home-welcome-actions">
+                            <button id="homeCreateButton" class="primary-action">＋ Novo projeto</button>
+                            <button type="button" id="homeSearchButton" class="home-search-btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Buscar modelos e projetos</span></button>
+                        </div>
+                    </div>
+
+                    <div class="format-row" aria-label="Escolha um formato">
+                        <button class="format-tile format-social" data-create-preset="post" type="button"><span class="format-art"><i></i></span><span class="format-copy"><strong>Redes sociais</strong><small>Post · 1080 × 1080</small></span></button>
+                        <button class="format-tile format-logo" data-create-preset="square" type="button"><span class="format-art"><i></i></span><span class="format-copy"><strong>Logotipo</strong><small>Quadrado · identidade</small></span></button>
+                        <button class="format-tile format-banner" data-create-preset="banner" type="button"><span class="format-art"><i></i></span><span class="format-copy"><strong>Banner</strong><small>Horizontal · 1600 × 600</small></span></button>
+                        <button class="format-tile format-story" data-create-preset="story" type="button"><span class="format-art"><i></i></span><span class="format-copy"><strong>Story</strong><small>Vertical · 1080 × 1920</small></span></button>
+                    </div>
+
+                    <section class="home-block recent-block" aria-labelledby="recentTitle">
+                        <div class="block-head"><h3 id="recentTitle">Projetos recentes</h3><a href="#projectsPage" data-open-projects class="block-link">Ver todos →</a></div>
+                        <div id="homeProjects" class="project-grid home-recent-row"></div>
+                    </section>
+
+                    <section class="home-block featured-block" aria-labelledby="featuredTitle">
+                        <div class="block-head"><h3 id="featuredTitle">Modelos em destaque</h3><a href="#modelsPage" data-open-models class="block-link">Ver todos →</a></div>
+                        <div id="homeFeatured" class="featured-row"></div>
+                    </section>
+
+                    <div class="dashboard-feature home-hero home-hero-slim">
+                        <div class="feature-copy">
+                            <span class="hero-tag"><span>✦</span> STUDIO DESIGN EDITOR</span>
+                            <h3>Do primeiro rascunho ao design final.</h3>
+                            <p>Monte composições, combine textos e imagens e dê vida à sua identidade visual.</p>
+                        </div>
+                        <button id="openEditorButton" class="primary-action">Abrir editor <span>→</span></button>
+                    </div>
+
+                    <div class="home-section inspiration-section">
+                        <div class="section-heading home-section-heading">
+                            <div><span class="eyebrow">UM POUCO DE INSPIRAÇÃO</span><h3>Ideias para tirar do papel.</h3><p>Alguns caminhos visuais para começar a explorar.</p></div>
+                            <span class="section-note">EXPLORE • EXPERIMENTE • CRIE</span>
+                        </div>
+                        <div class="inspiration-grid">
+                            <article class="inspiration-card inspiration-poster"><div class="inspiration-art"><span>FORM<br><b>& COLOR</b></span><i>✳</i><small>STUDIO / VISUAL STUDY</small></div><div class="inspiration-caption"><strong>Composição e formas</strong><span>Explore cores, formas e equilíbrio.</span></div></article>
+                            <article class="inspiration-card inspiration-type"><div class="inspiration-art"><span>Type<br><b>matters.</b></span><i>Ag</i><small>TYPOGRAPHY / 002</small></div><div class="inspiration-caption"><strong>Tipografia em destaque</strong><span>Experimente fontes e hierarquia visual.</span></div></article>
+                            <article class="inspiration-card inspiration-brand"><div class="inspiration-art"><span>YOUR<br><b>BRAND</b></span><i>◈</i><small>IDENTITY / CONCEPT</small></div><div class="inspiration-caption"><strong>Identidade de marca</strong><span>Crie uma linguagem visual consistente.</span></div></article>
+                        </div>
+                    </div>
+
+                    <div class="home-section home-bottom-grid">
+                        <section class="learning-panel" id="learningSection">
+                            <div class="learning-heading"><span class="eyebrow">APRENDA NO SEU RITMO</span><span class="learning-symbol">✧</span></div>
+                            <h3>Não sabe por onde começar?</h3>
+                            <p>Aprenda aos poucos. Conheça as ferramentas e descubra novas possibilidades sem sair do Studio Design.</p>
+                            <div class="learning-links"><span><i>01</i> Conheça a área de edição</span><span><i>02</i> Aprenda a usar textos e formas</span><span><i>03</i> Organize e exporte seus designs</span></div>
+                            <span class="learning-coming">CENTRAL DE APRENDIZADO EM CONSTRUÇÃO</span>
+                        </section>
+                    </div>
+
+                    <section class="home-section about-studio-section" id="aboutStudio">
+                        <div class="about-studio-copy">
+                            <span class="eyebrow">PRAZER, SOMOS O STUDIO DESIGN</span>
+                            <h3>Criatividade não precisa ser complicada.</h3>
+                            <p>O Studio Design nasceu com uma ideia simples: oferecer um espaço acessível para transformar ideias em criações visuais. Um lugar para experimentar, aprender e desenvolver projetos no seu próprio ritmo.</p>
+                            <a class="about-text-link" href="#featuresStudio">Descubra o que você pode fazer <span>→</span></a>
+                        </div>
+                        <div class="about-studio-visual" aria-hidden="true">
+                            <div class="about-orbit orbit-one"></div><div class="about-orbit orbit-two"></div>
+                            <div class="about-symbol">S<span>✳</span></div>
+                            <small>IDEIAS EM MOVIMENTO / STUDIO DESIGN</small>
+                        </div>
+                    </section>
+
+                    <section class="home-section features-studio-section" id="featuresStudio">
+                        <div class="section-heading home-section-heading">
+                            <div><span class="eyebrow">UM ESTÚDIO, VÁRIAS POSSIBILIDADES</span><h3>Seu processo criativo em um só lugar.</h3><p>Ferramentas para começar, testar e desenvolver suas ideias.</p></div>
+                        </div>
+                        <div class="studio-benefit-grid">
+                            <article class="studio-benefit"><span class="benefit-icon">✦</span><h4>Crie do seu jeito</h4><p>Comece com uma prancheta em diferentes formatos e construa sua composição.</p><span class="benefit-number">01 / CRIAR</span></article>
+                            <article class="studio-benefit"><span class="benefit-icon">▧</span><h4>Personalize cada detalhe</h4><p>Combine textos, imagens, cores e formas para chegar ao resultado que imaginou.</p><span class="benefit-number">02 / PERSONALIZAR</span></article>
+                            <article class="studio-benefit"><span class="benefit-icon">↗</span><h4>Guarde suas criações</h4><p>Salve seus projetos neste navegador e volte para continuar quando quiser.</p><span class="benefit-number">03 / CONTINUAR</span></article>
+                        </div>
+                    </section>
+
+                    <section class="home-section start-studio-banner">
+                        <div><span class="eyebrow">TODA IDEIA PODE SER O COMEÇO</span><h3>Vamos criar alguma coisa?</h3><p>Abra o editor e transforme sua próxima ideia em um projeto.</p></div>
+                        <button class="primary-action" id="aboutCreateButton" type="button">Começar a criar <span>→</span></button>
+                    </section>
+                </section>
+
+                <section id="modelsPage" class="dashboard-page models-page" hidden>
+                    <div class="page-heading models-heading">
+                        <span class="eyebrow">BIBLIOTECA CRIATIVA</span>
+                        <h2>Encontre um ponto de partida.</h2>
+                        <p>Escolha um modelo, personalize os elementos e transforme a ideia em algo seu.</p>
+                    </div>
+                    <div class="models-toolbar">
+                        <label class="models-search" for="modelsSearch"><span>⌕</span><input id="modelsSearch" type="search" placeholder="Buscar modelos..." autocomplete="off"></label>
+                        <div class="model-filters" aria-label="Filtrar modelos">
+                            <button class="model-filter active" data-model-filter="all" type="button">Todos</button>
+                            <button class="model-filter" data-model-filter="social" type="button">Redes sociais</button>
+                            <button class="model-filter" data-model-filter="flyer" type="button">Flyers</button>
+                            <button class="model-filter" data-model-filter="event" type="button">Eventos</button>
+                            <button class="model-filter" data-model-filter="school" type="button">Escolar</button>
+                            <button class="model-filter" data-model-filter="logo" type="button">Logos</button>
+                            <button class="model-filter" data-model-filter="banner" type="button">Banners</button>
+                            <button class="model-filter" data-model-filter="card" type="button">Cartões</button>
+                            <button class="model-filter" data-model-filter="slides" type="button">Apresentações</button>
+                            <button class="model-filter" data-model-filter="food" type="button">Restaurantes</button>
+                            <button class="model-filter" data-model-filter="shop" type="button">Comércio</button>
+                            <button class="model-filter" data-model-filter="beauty" type="button">Beleza</button>
+                            <button class="model-filter" data-model-filter="travel" type="button">Turismo</button>
+                            <button class="model-filter" data-model-filter="service" type="button">Serviços</button>
+                            <button class="model-filter" data-model-filter="promo" type="button">Promocional</button>
+                        </div>
+                    </div>
+                    <div class="models-results"><span id="modelsCount">0 modelos</span><span>Todos os elementos podem ser editados.</span></div>
+                    <div class="models-grid" id="modelsGrid">
+                    </div>
+                    <div id="modelsEmpty" class="models-empty" hidden>Nenhum modelo encontrado. Tente outra busca ou categoria.</div>
+                </section>
+
+                <section id="projectsPage" class="dashboard-page" hidden>
+                    <div class="page-heading">
+                        <span class="eyebrow">SUA BIBLIOTECA</span>
+                        <h2>Meus projetos</h2>
+                        <p>Todos os seus trabalhos salvos neste navegador.</p>
+                    </div>
+                    <div class="projects-toolbar">
+                        <span id="projectCount">0 projetos</span>
+                        <button id="projectsCreateButton" class="primary-action">＋ Novo projeto</button>
+                    </div>
+                    <div class="projects-controls">
+                        <label class="projects-search-wrap" for="projectsSearch">
+                            <span aria-hidden="true">⌕</span>
+                            <input id="projectsSearch" type="search" placeholder="Buscar projeto pelo nome..." autocomplete="off">
+                        </label>
+                        <label class="projects-sort-wrap" for="projectsSort">
+                            <span>Ordenar por</span>
+                            <select id="projectsSort">
+                                <option value="recent">Mais recentes</option>
+                                <option value="oldest">Mais antigos</option>
+                                <option value="name">Nome (A–Z)</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div id="allProjects" class="project-grid"></div>
+                </section>
+
+                <section id="settingsPage" class="dashboard-page settings-page" hidden>
+                    <div class="page-heading">
+                        <span class="eyebrow">PREFERÊNCIAS</span>
+                        <h2>Configurações</h2>
+                        <p>Ajustes salvos apenas neste navegador. Nada é enviado para a internet.</p>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Aparência</h3>
+                        <label class="setting-row"><span><strong>Reduzir animações</strong><small>Remove transições e animações do painel inicial.</small></span><input type="checkbox" id="setReduceMotion" role="switch"></label>
+                        <label class="setting-row"><span><strong>Ampliar o painel inicial</strong><small>Deixa textos e cartões do painel 10% maiores.</small></span><input type="checkbox" id="setLargeUi" role="switch"></label>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Editor</h3>
+                        <label class="setting-row"><span><strong>Modo padrão</strong><small>Iniciante mostra só o essencial; Avançado mostra todas as opções.</small></span>
+                            <select id="setUiLevel"><option value="advanced">Avançado</option><option value="simple">Iniciante</option></select></label>
+                        <label class="setting-row"><span><strong>Ajustar o zoom ao abrir</strong><small>Faz a prancheta inteira caber na área de trabalho ao abrir o editor.</small></span><input type="checkbox" id="setAutoFit" role="switch"></label>
+                        <label class="setting-row"><span><strong>Encaixar na grade</strong><small>Objetos são alinhados à grade ao serem movidos.</small></span><input type="checkbox" id="setSnap" role="switch"></label>
+                        <label class="setting-row"><span><strong>Tamanho da grade</strong><small>Em pixels (4 a 400).</small></span><input type="number" id="setGridSize" min="4" max="400" step="1"></label>
+                        <div class="setting-row"><span><strong>Atalhos de teclado</strong><small>Lista de todos os atalhos do editor.</small></span><button type="button" id="setShowShortcuts" class="settings-button">Ver atalhos</button></div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Comportamento</h3>
+                        <label class="setting-row"><span><strong>Avisar ao fechar com alterações não salvas</strong><small>Mostra o aviso do navegador antes de fechar ou recarregar a página.</small></span><input type="checkbox" id="setWarnExit" role="switch"></label>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Privacidade e dados</h3>
+                        <p class="settings-note">Seus projetos, imagens e preferências ficam guardados somente neste navegador. O Studio Design não exige cadastro, não usa contas e funciona offline.</p>
+                        <div class="setting-row"><span><strong>Dados guardados</strong><small id="settingsStorageInfo">Calculando…</small></span></div>
+                        <div class="setting-row"><span><strong>Apagar todos os dados locais</strong><small>Remove projetos, preferências e paletas deste navegador. Não pode ser desfeito.</small></span><button type="button" id="setClearData" class="settings-button danger">Apagar tudo…</button></div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Sobre</h3>
+                        <div class="setting-row"><span><strong>Studio Design</strong><small>Editor gráfico que roda no navegador, com foco em privacidade.</small></span><span class="settings-value" id="settingsVersion"></span></div>
+                    </div>
+                </section>
+                <section id="intelligencePage" class="dashboard-page si-page" hidden>
+                    <div class="page-heading">
+                        <span class="eyebrow">STUDIO INTELLIGENCE</span>
+                        <h2>Assistente de design</h2>
+                        <p>Fundação da IA do Studio Design. Esta etapa entrega a estrutura e uma conversa de teste; os recursos de design virão em etapas futuras.</p>
+                    </div>
+                    <div class="si-grid">
+                        <div class="si-col">
+                            <div class="si-card" id="siStatusCard">
+                                <div class="si-card-head"><h3>Conexão</h3><span class="si-pill" id="siConnPill" data-state="checking">Verificando…</span></div>
+                                <dl class="si-facts" id="siFacts"></dl>
+                                <div class="si-offline" id="siOffline" hidden>
+                                    <p><strong>O backend não está ativo.</strong> A Studio Intelligence roda em um servidor local, separado do editor. Para ligar:</p>
+                                    <pre class="si-code">cd intelligence
+node server/index.js</pre>
+                                    <p>Depois abra o Studio Design em <code>http://127.0.0.1:8787/</code>. Detalhes em <code>intelligence/README.md</code>.</p>
+                                </div>
+                                <div class="si-row" id="siProviderRow" hidden>
+                                    <label for="siProviderSelect">Provedor de IA</label>
+                                    <select id="siProviderSelect"></select>
+                                </div>
+                                <p class="si-note" id="siProviderNote" hidden></p>
+                                <div class="si-actions">
+                                    <button type="button" class="settings-button" id="siRefresh">Atualizar</button>
+                                    <button type="button" class="settings-button" id="siTest" disabled>Testar provedor</button>
+                                </div>
+                                <p class="si-result" id="siTestResult" role="status" aria-live="polite"></p>
+                            </div>
+                            <div class="si-card">
+                                <div class="si-card-head"><h3>Em preparação</h3></div>
+                                <ul class="si-roadmap" id="siRoadmap"></ul>
+                            </div>
+                        </div>
+                        <div class="si-col">
+                            <div class="si-card si-chat">
+                                <div class="si-card-head"><h3>Conversa de teste</h3><button type="button" class="settings-button" id="siNewChat">Nova conversa</button></div>
+                                <div class="si-badge-row"><span class="si-pill" id="siModePill" data-state="idle">Sem conexão</span></div>
+                                <div class="si-messages" id="siMessages" role="log" aria-live="polite"><p class="si-empty">Envie uma mensagem para testar a comunicação com o backend.</p></div>
+                                <form class="si-compose" id="siForm">
+                                    <textarea id="siInput" rows="2" maxlength="4000" placeholder="Pergunte sobre cores, tipografia, composição…" aria-label="Mensagem" disabled></textarea>
+                                    <button type="submit" class="si-send" id="siSend" disabled>Enviar</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+        <nav class="bottom-nav" id="bottomNav" aria-label="Navegação rápida">
+            <button type="button" class="bottom-nav-item active" data-bottom="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></button>
+            <button type="button" class="bottom-nav-item" data-bottom="models"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="6" rx="1.5"/><rect x="13.5" y="14" width="7" height="6" rx="1.5"/></svg><span>Modelos</span></button>
+            <button type="button" class="bottom-nav-item bottom-nav-create" data-bottom="create" aria-label="Novo projeto"><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></b><span>Criar</span></button>
+            <button type="button" class="bottom-nav-item" data-bottom="projects"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7a2 2 0 0 1 2-2H10l2 2.5h6.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg><span>Projetos</span></button>
+            <button type="button" class="bottom-nav-item" data-bottom="intelligence"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg><span>IA</span></button>
+            <button type="button" class="bottom-nav-item" data-bottom="settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>Ajustes</span></button>
+        </nav>
+    </section>
+
+
+    <header class="topbar app-editor-topbar" hidden>
+        <div class="brand">
+            <span class="brand-icon">S</span>
+            <h1>STUDIO DESIGN</h1>
+        </div>
+
+        <span class="topbar-subtitle">Editor de logotipos</span>
+
+        <div class="top-actions">
+            <button id="backHomeButton" title="Voltar ao início">⌂ Início</button>
+            <button id="undoButton" title="Desfazer (Ctrl + Z)">↶</button>
+            <button id="redoButton" title="Refazer (Ctrl + Y)">↷</button>
+            <button id="saveProject">Salvar</button>
+        </div>
+    </header>
+
+    <main class="editor app-editor-view" hidden>
+
+        <aside class="tool-rail" aria-label="Atalhos de ferramentas">
+            <button type="button" class="tool-rail-button active" data-editor-tool="select" title="Selecionar (V)"><span>↖</span><small>Selecionar</small></button>
+            <button type="button" class="tool-rail-button" data-editor-tool="pencil" title="Lápis (N): desenho livre suavizado em curvas Bézier"><span>✏</span><small>Lápis</small></button>
+            <button type="button" class="tool-rail-button" data-editor-tool="lasso" title="Laço (L): selecione elementos desenhando à mão livre ao redor deles"><span>◌</span><small>Laço</small></button>
+            <button type="button" class="tool-rail-button" data-editor-tool="eraser" title="Borracha (E): arraste para apagar partes de contornos; clique para apagar o objeto inteiro"><span>⌫</span><small>Borracha</small></button>
+            <button type="button" class="tool-rail-button" data-editor-tool="eyedropper" title="Conta-gotas (I): clique numa cor para capturar; depois clique no elemento que deve recebê-la"><span>💧</span><small>Conta-gotas</small></button>
+            <button type="button" class="tool-rail-button" data-editor-tool="hand" title="Mover a área de trabalho"><span>✋</span><small>Mão</small></button>
+            <button type="button" class="tool-rail-button" data-editor-tool="text" title="Adicionar texto (T)"><span>T</span><small>Texto</small></button>
+            <button type="button" class="tool-rail-button" data-editor-tool="pen" title="Bézier (P): clique para pontos, arraste para curvas"><span>✒</span><small>Bézier</small></button>
+            <button type="button" class="tool-rail-button" id="railShapesButton" title="Formas"><span>◧</span><small>Formas</small><i>›</i></button>
+            <button type="button" class="tool-rail-button" data-editor-tool="image" title="Adicionar imagem"><span>▧</span><small>Imagem</small></button>
+            <button type="button" class="tool-rail-button" id="railLibraryButton" title="Biblioteca de ícones e paletas"><span>✦</span><small>Biblioteca</small><i>›</i></button>
+            <div class="tool-rail-divider"></div>
+            <button type="button" class="tool-rail-button" data-editor-tool="zoom-in" title="Aumentar zoom"><span>＋</span><small>Zoom</small></button>
+            <button type="button" class="tool-rail-button" data-editor-tool="zoom-out" title="Diminuir zoom"><span>－</span><small>Zoom</small></button>
+            <div id="libraryFlyout" class="tool-flyout library-flyout" hidden>
+                <div class="library-tabs">
+                    <button type="button" class="active" data-library-tab="icons">Ícones</button>
+                    <button type="button" data-library-tab="palettes">Paletas</button>
+                    <button type="button" data-library-tab="colors">Cores</button>
+                    <button type="button" data-library-tab="assistant">Assistente</button>
+                </div>
+                <input type="search" id="librarySearch" placeholder="Buscar..." autocomplete="off" aria-label="Buscar na biblioteca">
+                <div id="libraryChips" class="library-chips"></div>
+                <div id="libraryContent" class="library-content"></div>
+                <p class="library-hint">Ícones entram como caminhos vetoriais editáveis. Paletas: clique numa cor para aplicar ao elemento selecionado (ou ao fundo, se nada estiver selecionado).</p>
+            </div>
+            <div id="railShapesFlyout" class="tool-flyout" hidden>
+                <strong>Adicionar forma</strong>
+                <button type="button" data-rail-shape="circle">● Círculo</button>
+                <button type="button" data-rail-shape="square">■ Quadrado</button>
+                <button type="button" data-rail-shape="rectangle">▰ Retângulo</button>
+                <button type="button" data-rail-shape="star">★ Estrela</button>
+                <button type="button" data-rail-shape="line">／ Linha</button>
+                <button type="button" data-rail-shape="arrow">➜ Seta</button>
+                <button type="button" data-rail-shape="hexagon">⬡ Hexágono</button>
+                <strong>Formas vetoriais (editáveis)</strong>
+                <button type="button" data-rail-path="triangle">▲ Triângulo</button>
+                <button type="button" data-rail-path="diamond">◆ Losango</button>
+                <button type="button" data-rail-path="pentagon">⬟ Pentágono</button>
+                <button type="button" data-rail-path="heart">♥ Coração</button>
+            </div>
+        </aside>
+
+        <aside class="tools document-panel">
+            <h2>Documento</h2>
+            <p class="description">Configurações gerais do projeto.</p>
+
+            <div class="separator"></div>
+            <h3>Identidade</h3>
+            <label for="logoName">Nome da marca</label>
+            <input type="text" id="logoName" placeholder="Digite sua marca">
+
+            <label for="logoColor">Cor padrão</label>
+            <input type="color" id="logoColor" value="#6633ff">
+
+            <label for="logoSize">Tamanho do logotipo</label>
+            <input type="range" id="logoSize" min="20" max="100" value="48">
+
+            <label for="logoFont">Fonte do logotipo</label>
+            <select id="logoFont">
+                <option value="Arial">Arial</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Verdana">Verdana</option>
+                <option value="Courier New">Courier New</option>
+                <option value="Impact">Impact</option>
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Trebuchet MS">Trebuchet MS</option>
+                <option value="Tahoma">Tahoma</option>
+                <option value="Palatino Linotype">Palatino Linotype</option>
+                <option value="Lucida Console">Lucida Console</option>
+            </select>
+
+            <div class="separator"></div>
+            <h3>Fundo da prancheta</h3>
+            <label for="canvasBackground">Cor de fundo</label>
+            <input type="color" id="canvasBackground" value="#ffffff">
+            <label class="transparent-option">
+                <input type="checkbox" id="transparentBackground">
+                <span>Fundo transparente</span>
+            </label>
+            <p class="image-hint">A transparência também será aplicada aos arquivos exportados.</p>
+
+            <div class="separator"></div>
+            <h3>Comandos rápidos</h3>
+            <button type="button" id="deleteShape" class="delete-button">Remover selecionado</button>
+
+            <!-- Botões internos usados pelos comandos da barra principal -->
+            <div class="command-proxies" aria-hidden="true">
+                <button type="button" id="addTextButton">Adicionar texto</button>
+                <button type="button" id="addImageButton">Adicionar imagem</button>
+                <div class="shape-buttons">
+                    <button type="button" data-shape="circle">Círculo</button>
+                    <button type="button" data-shape="square">Quadrado</button>
+                    <button type="button" data-shape="star">Estrela</button>
+                    <button type="button" data-shape="rectangle">Retângulo</button>
+                    <button type="button" data-shape="line">Linha</button>
+                    <button type="button" data-shape="arrow">Seta</button>
+                    <button type="button" data-shape="hexagon">Hexágono</button>
+                </div>
+            </div>
+            <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        </aside>
+
+        <section class="workspace">
+            <div class="workspace-heading">
+                <div>
+                    <h2>Área de criação</h2>
+                    <p>Crie e personalize sua marca.</p>
+                </div>
+                <div class="workspace-controls">
+                    <span class="canvas-label">PRANCHETA</span>
+                    <label class="zoom-control" for="zoomRange">
+                        Zoom <span id="zoomValue">100%</span>
+                        <input type="range" id="zoomRange" min="10" max="150" value="100" step="5">
+                    </label>
+                    <button type="button" id="zoomFit" class="ruler-action" title="Ajustar a prancheta inteira à área de trabalho (Shift+0)">Ajustar</button>
+                </div>
+            </div>
+
+            <div class="pages-bar" id="pagesBar">
+                <span class="pages-label">Pranchetas</span>
+                <div class="pages-tabs" id="pagesTabs"></div>
+                <button type="button" id="pageAdd" title="Nova prancheta em branco (mesmo tamanho)">＋ Nova</button>
+                <button type="button" id="pageDuplicate" title="Duplicar a prancheta aberta">⧉ Duplicar</button>
+                <button type="button" id="pageMoveLeft" title="Mover para a esquerda" hidden>◀</button>
+                <button type="button" id="pageMoveRight" title="Mover para a direita" hidden>▶</button>
+                <button type="button" id="pageDelete" title="Excluir a prancheta aberta" hidden>🗑</button>
+                <button type="button" id="pageExportAll" title="Baixa todas as pranchetas (SVG + PNG) em um ZIP" hidden>⇩ Exportar todas</button>
+            </div>
+
+            <div class="artboard-toolbar">
+                <label for="artboardPreset">Formato</label>
+                <select id="artboardPreset">
+                    <option value="landscape">Horizontal</option>
+                    <option value="businessCard">Cartão de visita (90 × 50 mm)</option>
+                    <option value="portrait">Vertical</option>
+                    <option value="square">Quadrada</option>
+                    <option value="story">Story (1080 × 1920)</option>
+                    <option value="post">Post (1080 × 1080)</option>
+                    <option value="banner">Banner (1600 × 600)</option>
+                    <option value="custom">Personalizado</option>
+                </select>
+                <div id="customArtboard" hidden>
+                    <label for="artboardWidth">Largura</label>
+                    <input id="artboardWidth" type="number" min="200" max="3000" value="1200">
+                    <label for="artboardHeight">Altura</label>
+                    <input id="artboardHeight" type="number" min="200" max="3000" value="800">
+                    <button id="applyArtboardSize" type="button">Aplicar</button>
+                </div>
+                <label for="logoTemplate">Modelo de logo</label>
+                <select id="logoTemplate">
+                    <option value="wordmark">Tipográfico</option>
+                    <option value="emblem">Emblema</option>
+                    <option value="minimal">Minimalista</option>
+                </select>
+                <button type="button" id="applyLogoTemplate" class="ruler-action">Aplicar modelo</button>
+                <label class="grid-toggle" for="showGrid">
+                    <input type="checkbox" id="showGrid">
+                    Grade
+                </label>
+                <label class="grid-size" for="pencilSmooth" title="Suavização do lápis: maior = menos nós, curvas mais lisas">
+                    ✏ <input type="range" id="pencilSmooth" min="1" max="20" value="4" aria-label="Suavização do lápis" style="width:70px">
+                </label>
+                <label class="grid-size" for="gridSize" title="Tamanho da grade em pixels">
+                    <input type="number" id="gridSize" min="4" max="400" value="20" aria-label="Tamanho da grade em pixels"> px
+                </label>
+                <label class="grid-toggle" for="snapToGrid" title="Encaixar elementos na grade ao arrastar">
+                    <input type="checkbox" id="snapToGrid">
+                    Encaixar
+                </label>
+                <button type="button" id="toggleRulers" class="ruler-action" aria-pressed="true">Réguas</button>
+                <button type="button" id="uiLevel" class="ruler-action" aria-pressed="false">Modo: Avançado</button>
+                <button type="button" id="showShortcuts" class="ruler-action" title="Atalhos do teclado (?)">Atalhos</button>
+                <button type="button" id="clearGuides" class="ruler-action">Limpar guias</button>
+            </div>
+
+            <div class="ruler-shell" id="rulerShell">
+                <div class="ruler-corner" title="Réguas em pixels">px</div>
+                <div class="ruler ruler-horizontal" id="rulerTop" aria-label="Régua horizontal"></div>
+                <div class="ruler ruler-vertical" id="rulerLeft" aria-label="Régua vertical"></div>
+                <div class="canvas-viewport" id="canvasViewport">
+                    <div class="canvas" id="canvas">
+                        <h2 id="logoPreview">Sua marca</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="export-actions">
+                <button id="exportPNG">Exportar PNG</button>
+                <button id="exportSVG">Exportar SVG</button>
+                <button id="exportOpen" title="PNG, JPEG, SVG ou PDF; escala; só selecionados; todas as pranchetas">Exportar…</button>
+                <button id="importSVG" title="Abre um arquivo SVG como formas editáveis">Importar SVG</button>
+                <input type="file" id="svgInput" accept=".svg,image/svg+xml" hidden>
+            </div>
+
+            <p class="workspace-tip">
+                Selecione e arraste os elementos para movimentá-los.
+            </p>
+        </section>
+
+        <aside class="properties">
+            <h2>Propriedades</h2>
+            <p class="description">Personalize o elemento selecionado.</p>
+
+            <div id="emptyProperties">
+                <div class="empty-icon">◇</div>
+                <p>Nenhum elemento selecionado.</p>
+                <span>Adicione ou selecione um texto, forma ou imagem para editar.</span>
+            </div>
+
+            <div id="textProperties" hidden>
+                <h3 class="layer-heading">Edição do texto</h3>
+
+                <label for="textContent">Conteúdo</label>
+                <textarea id="textContent" rows="3" placeholder="Digite seu texto (Enter cria uma nova linha)"></textarea>
+
+                <label for="textColor">Cor do texto</label>
+                <input type="color" id="textColor" value="#6633ff">
+
+                <label for="textSize">Tamanho</label>
+                <input type="range" id="textSize" min="20" max="100" value="48">
+
+                <label for="textFont">Fonte</label>
+                <select id="textFont">
+                    <option value="Arial">Arial</option>
+                    <option value="Georgia">Georgia</option>
+                    <option value="Verdana">Verdana</option>
+                    <option value="Courier New">Courier New</option>
+                    <option value="Impact">Impact</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Trebuchet MS">Trebuchet MS</option>
+                    <option value="Tahoma">Tahoma</option>
+                    <option value="Palatino Linotype">Palatino Linotype</option>
+                    <option value="Lucida Console">Lucida Console</option>
+                </select>
+
+                <label for="textWeight">Estilo</label>
+                <select id="textWeight">
+                    <option value="300">Fino</option>
+                    <option value="400">Normal</option>
+                    <option value="500">Médio</option>
+                    <option value="600">Seminegrito</option>
+                    <option value="700">Negrito</option>
+                    <option value="800">Extranegrito</option>
+                    <option value="900">Preto</option>
+                </select>
+
+                <label class="transparent-option">
+                    <input type="checkbox" id="textItalic">
+                    <span>Itálico</span>
+                </label>
+
+                <label for="textSpacing">Espaçamento entre letras</label>
+                <input type="range" id="textSpacing" min="-2" max="12" value="0" step="0.5">
+                <span id="textSpacingValue" class="value">0 px</span>
+
+                <label for="textLineHeight">Altura da linha</label>
+                <input type="range" id="textLineHeight" min="0.8" max="3" value="1.2" step="0.05">
+                <span id="textLineHeightValue" class="value">1.20</span>
+
+                <label for="textAlign">Alinhamento</label>
+                <select id="textAlign">
+                    <option value="left">Esquerda</option>
+                    <option value="center" selected>Centralizado</option>
+                    <option value="right">Direita</option>
+                </select>
+
+                <div id="textModeControls" hidden>
+                    <h4 class="sub-heading">Texto em caminho / forma</h4>
+                    <p class="image-hint" id="textModeInfo"></p>
+                    <div id="textPathOnly">
+                        <label for="textPathOffset">Deslocar ao longo do caminho</label>
+                        <input type="range" id="textPathOffset" min="-50" max="50" value="0" step="1"><span id="textPathOffsetValue" class="value">0 %</span>
+                        <label class="transparent-option"><input type="checkbox" id="textPathFlip"><span>Inverter lado do caminho</span></label>
+                    </div>
+                    <button type="button" id="textModeRelease" class="property-button">↩ Voltar a texto normal</button>
+                </div>
+                <div id="textExtraControls" hidden>
+                    <h4 class="sub-heading">Tipografia avançada</h4>
+                    <label for="textWordSpacing">Espaço entre palavras</label>
+                    <input type="range" id="textWordSpacing" min="-5" max="40" value="0" step="1"><span id="textWordSpacingValue" class="value">0 px</span>
+                    <label for="textParagraphSpacing">Espaço entre parágrafos (Enter)</label>
+                    <input type="range" id="textParagraphSpacing" min="0" max="60" value="0" step="1"><span id="textParagraphSpacingValue" class="value">0 px</span>
+                    <label class="transparent-option"><input type="checkbox" id="textKerning" checked><span>Kerning (ajuste entre pares de letras)</span></label>
+                    <label class="transparent-option"><input type="checkbox" id="textUnderline"><span>Sublinhado</span></label>
+                    <label class="transparent-option"><input type="checkbox" id="textStrike"><span>Riscado</span></label>
+                    <label for="textTransform">Caixa</label>
+                    <select id="textTransform"><option value="">Como digitado</option><option value="uppercase">MAIÚSCULAS</option><option value="lowercase">minúsculas</option><option value="capitalize">Iniciais Maiúsculas</option></select>
+                    <label for="textStrokeWidth">Contorno do texto</label>
+                    <input type="range" id="textStrokeWidth" min="0" max="20" value="0" step="0.5"><span id="textStrokeWidthValue" class="value">0 px</span>
+                    <label for="textStrokeColor">Cor do contorno</label>
+                    <input type="color" id="textStrokeColor" value="#000000">
+                    <h4 class="sub-heading">Estilos de texto</h4>
+                    <select id="textStyleSelect"></select>
+                    <div class="image-tools-row">
+                        <button type="button" id="textStyleApply" class="property-button">Aplicar</button>
+                        <button type="button" id="textStyleSave" class="property-button">Salvar como estilo…</button>
+                        <button type="button" id="textStyleUpdate" class="property-button">Atualizar</button>
+                        <button type="button" id="textStyleDelete" class="property-button">Excluir</button>
+                    </div>
+                    <p class="image-hint">Estilos ficam salvos neste navegador e são aplicados como cópia (não acompanham mudanças posteriores).</p>
+                    <button type="button" id="textToOutlines" class="property-button" title="Transforma as letras em curvas editáveis (não dá mais para editar o texto)">⌬ Converter em curvas</button>
+                </div>
+
+                <button type="button" id="duplicateText" class="property-button">
+                    ＋ Duplicar texto
+                </button>
+                <p class="layer-value">Texto selecionado</p>
+            </div>
+
+            <div id="shapeProperties" hidden>
+                <label for="shapeColor">Cor</label>
+                <input type="color" id="shapeColor" value="#6633ff">
+                <button type="button" id="replaceImageButton" class="property-button" hidden>▧ Substituir imagem</button>
+                <p class="image-hint" id="imageEditHint">Selecione uma imagem para trocar a fotografia sem alterar o espaço que ela ocupa.</p>
+                <div id="imageTools" class="image-tools" hidden>
+                    <h4>Imagem — corte e ajustes (não destrutivos)</h4>
+                    <div class="image-tools-row">
+                        <button type="button" id="imageCropStart" class="property-button">✂ Cortar</button>
+                        <button type="button" id="imageCropApply" class="property-button" hidden>✔ Aplicar corte</button>
+                        <button type="button" id="imageCropCancel" class="property-button" hidden>✕ Cancelar</button>
+                        <button type="button" id="imageCropReset" class="property-button" hidden>↺ Restaurar corte</button>
+                    </div>
+                    <div class="image-tools-row presets">
+                        <button type="button" data-image-preset="bw">P&amp;B</button>
+                        <button type="button" data-image-preset="sepia">Sépia</button>
+                        <button type="button" data-image-preset="vivid">Vívido</button>
+                        <button type="button" data-image-preset="soft">Suave</button>
+                        <button type="button" data-image-preset="dramatic">Dramático</button>
+                        <button type="button" data-image-preset="negative">Negativo</button>
+                    </div>
+                    <div id="imageAdjustRows"></div>
+                    <div class="image-tools-row">
+                        <button type="button" id="imageRemoveBg" class="property-button" title="Apaga o fundo de cor parecida ligado às bordas">▨ Remover fundo (cor)…</button>
+                        <button type="button" id="imageVectorize" class="property-button" title="Cria formas vetoriais a partir das áreas escuras">✒ Vetorizar (P&amp;B)…</button>
+                    </div>
+                    <button type="button" id="imageAdjustReset" class="property-button">Redefinir ajustes</button>
+                    <p class="image-hint">A foto original não é alterada. Duplo clique em um controle volta ao valor padrão.</p>
+                </div>
+
+                <label for="shapeWidth">Largura</label>
+                <input type="range" id="shapeWidth" min="20" max="400" value="65">
+                <span id="widthValue" class="value">65 px</span>
+
+                <label for="shapeHeight">Altura</label>
+                <input type="range" id="shapeHeight" min="20" max="400" value="65">
+                <span id="heightValue" class="value">65 px</span>
+
+                <label for="shapeRotation">Rotação</label>
+                <input type="range" id="shapeRotation" min="0" max="360" value="0">
+                <span id="rotationValue" class="value">0°</span>
+
+                <div id="pathProperties" hidden>
+                    <div class="layer-separator"></div>
+                    <h3 class="layer-heading">Caminho vetorial</h3>
+                    <button type="button" id="editPathButton" class="property-button">✎ Editar nós</button>
+                    <button type="button" id="pathContinue" class="property-button">⤴ Continuar caminho aberto</button>
+                    <div id="nodeTools" class="node-tools" hidden>
+                        <span class="node-tools-title">Nó selecionado</span>
+                        <div class="node-tools-row">
+                            <button type="button" id="nodeCorner" title="Canto: as alças se movem separadas">Canto</button>
+                            <button type="button" id="nodeSmooth" title="Suave: alças alinhadas">Suave</button>
+                            <button type="button" id="nodeSymmetric" title="Simétrico: alças alinhadas e do mesmo tamanho">Simétrico</button>
+                        </div>
+                        <div class="node-tools-row">
+                            <button type="button" id="nodeSplit" title="Divide o caminho neste nó">Dividir</button>
+                            <button type="button" id="nodeDelete" title="Remove o nó (Delete)">Remover</button>
+                        </div>
+                        <span class="node-tools-title">Caminho todo</span>
+                        <div class="node-tools-row">
+                            <button type="button" id="nodeRound" title="Arredonda cantos retos">Arredondar</button>
+                            <button type="button" id="nodeSimplify" title="Reduz o número de nós mantendo a forma">Simplificar</button>
+                        </div>
+                    </div>
+                    <p class="image-hint">Duplo clique no desenho também edita. No modo nós: arraste pontos e alças, clique no traço para criar ponto, duplo clique no ponto alterna curva/canto, Delete remove.</p>
+                    <label class="inline-check"><input type="checkbox" id="pathFillNone"> Sem preenchimento (use a Cor acima para preencher)</label>
+                    <label for="pathStrokeColor">Contorno</label>
+                    <input type="color" id="pathStrokeColor" value="#000000">
+                    <label for="pathStrokeWidth">Espessura do contorno</label>
+                    <input type="range" id="pathStrokeWidth" min="0" max="40" value="0">
+                    <span id="pathStrokeValue" class="value">0 px</span>
+                    <label class="inline-check"><input type="checkbox" id="pathClosed"> Caminho fechado</label>
+                </div>
+
+                <div class="layer-separator"></div>
+
+                <h3 class="layer-heading">Organização</h3>
+
+                <button type="button" id="duplicateShape" class="property-button">
+                    ＋ Duplicar elemento
+                </button>
+
+                <div class="layer-buttons">
+                    <button type="button" id="bringForward">↑ Trazer para frente</button>
+                    <button type="button" id="sendBackward">↓ Enviar para trás</button>
+                </div>
+
+                <p id="layerValue" class="layer-value">Camada 1</p>
+            </div>
+
+            <div id="commonProperties" hidden>
+                <div class="layer-separator"></div>
+                <h3 class="layer-heading">Posição e aparência</h3>
+                <div class="xy-row">
+                    <div><label for="shapeX">X</label><input type="number" id="shapeX" step="1"></div>
+                    <div><label for="shapeY">Y</label><input type="number" id="shapeY" step="1"></div>
+                </div>
+                <label for="shapeBlend">Mesclagem</label>
+                <select id="shapeBlend"></select>
+                <label for="shapeOpacity">Opacidade</label>
+                <input type="range" id="shapeOpacity" min="0" max="100" value="100">
+                <span id="opacityValue" class="value">100 %</span>
+                <label>Espelhar</label>
+                <div class="flip-row">
+                    <button type="button" id="flipHorizontal" title="Espelhar horizontalmente">⇋ Horizontal</button>
+                    <button type="button" id="flipVertical" title="Espelhar verticalmente">⇅ Vertical</button>
+                </div>
+                <button type="button" id="transformOpen" class="property-button" title="Escala, rotação, inclinação e ponto de origem">⤧ Transformar…</button>
+                <div class="layer-separator"></div>
+                <h3 class="layer-heading">Efeitos</h3>
+                <div id="gradientBlock">
+                    <label class="inline-check"><input type="checkbox" id="gradientEnable"> Degradê no preenchimento</label>
+                    <div id="gradientOptions" hidden>
+                        <label for="gradientType">Tipo</label>
+                        <select id="gradientType"><option value="linear">Linear</option><option value="radial">Radial</option></select>
+                        <div class="xy-row">
+                            <div><label for="gradientColor1">Cor 1</label><input type="color" id="gradientColor1" value="#6633ff"></div>
+                            <div><label for="gradientColor2">Cor 2</label><input type="color" id="gradientColor2" value="#32baff"></div>
+                        </div>
+                        <div class="xy-row">
+                            <div><label for="gradientAlpha1">Opacidade cor 1 (%)</label><input type="number" id="gradientAlpha1" min="0" max="100" step="1" value="100"></div>
+                            <div><label for="gradientAlpha2">Opacidade cor 2 (%)</label><input type="number" id="gradientAlpha2" min="0" max="100" step="1" value="100"></div>
+                        </div>
+                        <label>Paradas intermediárias <small>(cor · posição % · opacidade %)</small></label>
+                        <div id="gradientMidStops"></div>
+                        <button type="button" id="gradientAddStop" class="property-button">+ Adicionar parada</button>
+                        <button type="button" id="gradientEditCanvas" class="property-button" aria-pressed="false" title="Mostra o eixo do degradê sobre o elemento: arraste as pontas para girar, arraste as paradas para movê-las, clique duas vezes no eixo para criar uma parada (Delete remove a selecionada)">✥ Editar degradê na prancheta</button>
+                        <div id="gradientAngleRow">
+                            <label for="gradientAngle">Ângulo</label>
+                            <input type="range" id="gradientAngle" min="0" max="360" value="90">
+                            <span id="gradientAngleValue" class="value">90°</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="strokeBlock" hidden>
+                    <h3 class="layer-heading">Contorno</h3>
+                    <div id="outlineBasicRow" class="xy-row">
+                        <div><label for="outlineColor">Cor</label><input type="color" id="outlineColor" value="#000000"></div>
+                        <div><label for="outlineWidth">Espessura (px)</label><input type="number" id="outlineWidth" min="0" max="200" step="1" value="0"></div>
+                    </div>
+                    <div id="strokeAdvanced" hidden>
+                        <label for="strokeCapSelect">Pontas</label>
+                        <select id="strokeCapSelect"><option value="butt">Retas</option><option value="round">Arredondadas</option><option value="square">Quadradas</option></select>
+                        <label for="strokeJoinSelect">Junções</label>
+                        <select id="strokeJoinSelect"><option value="miter">Pontiagudas</option><option value="round">Arredondadas</option><option value="bevel">Chanfradas</option></select>
+                        <label for="strokeMiterInput">Limite da ponta (1–20)</label>
+                        <input type="number" id="strokeMiterInput" min="1" max="20" step="1" value="4">
+                        <label for="strokeDashSelect">Traço</label>
+                        <select id="strokeDashSelect"><option value="">Contínuo</option><option value="dash">Tracejado</option><option value="dot">Pontilhado</option><option value="custom">Personalizado</option></select>
+                        <input type="text" id="strokeDashCustom" placeholder="ex.: 12 6 (traço espaço)" maxlength="40" hidden>
+                    </div>
+                </div>
+                <label class="inline-check"><input type="checkbox" id="shadowEnable"> Sombra</label>
+                <div id="shadowOptions" hidden>
+                    <label for="shadowX">Deslocamento X</label>
+                    <input type="range" id="shadowX" min="-40" max="40" value="4"><span id="shadowXValue" class="value">4 px</span>
+                    <label for="shadowY">Deslocamento Y</label>
+                    <input type="range" id="shadowY" min="-40" max="40" value="6"><span id="shadowYValue" class="value">6 px</span>
+                    <label for="shadowBlur">Desfoque</label>
+                    <input type="range" id="shadowBlur" min="0" max="60" value="12"><span id="shadowBlurValue" class="value">12 px</span>
+                    <label for="shadowColor">Cor da sombra</label>
+                    <input type="color" id="shadowColor" value="#000000">
+                    <label for="shadowOpacity">Intensidade</label>
+                    <input type="range" id="shadowOpacity" min="0" max="100" value="50"><span id="shadowOpacityValue" class="value">50 %</span>
+                </div>
+                <label>Alinhar à prancheta</label>
+                <div class="align-grid"><button type="button" data-align="left" title="Alinhar à esquerda">⇤</button><button type="button" data-align="center" title="Centralizar na horizontal">↔</button><button type="button" data-align="right" title="Alinhar à direita">⇥</button><button type="button" data-align="top" title="Alinhar ao topo">⇡</button><button type="button" data-align="middle" title="Centralizar na vertical">↕</button><button type="button" data-align="bottom" title="Alinhar embaixo">⇣</button></div>
+                <button type="button" id="lockShape" class="property-button">🔒 Travar elemento</button>
+                <div id="maskTools" class="mask-tools">
+                    <h4>Máscaras</h4>
+                    <button type="button" id="maskRelease" class="property-button" hidden>⤺ Soltar máscara de corte</button>
+                    <label class="check-row"><input type="checkbox" id="fadeEnable"> Esmaecer (máscara de opacidade)</label>
+                    <div id="fadeControls" hidden>
+                        <label for="fadeAngle">Direção</label>
+                        <input type="range" id="fadeAngle" min="0" max="360" value="180"><span id="fadeAngleValue" class="value">180°</span>
+                        <label for="fadeStart">Começa em</label>
+                        <input type="range" id="fadeStart" min="0" max="99" value="40"><span id="fadeStartValue" class="value">40 %</span>
+                        <label for="fadeEnd">Some em</label>
+                        <input type="range" id="fadeEnd" min="1" max="100" value="100"><span id="fadeEndValue" class="value">100 %</span>
+                    </div>
+                </div>
+                <p class="image-hint">Setas movem 1 px (Shift: 10 px). Shift+clique seleciona vários.</p>
+            </div>
+
+            <div id="multiProperties" hidden>
+                <h3 class="layer-heading" id="multiTitle">Seleção múltipla</h3>
+                <p class="image-hint">Arraste para mover todos. Shift+clique adiciona ou remove da seleção.</p>
+                <label>Alinhar entre si</label>
+                <div class="align-grid"><button type="button" data-align="left" title="Alinhar à esquerda">⇤</button><button type="button" data-align="center" title="Centralizar na horizontal">↔</button><button type="button" data-align="right" title="Alinhar à direita">⇥</button><button type="button" data-align="top" title="Alinhar ao topo">⇡</button><button type="button" data-align="middle" title="Centralizar na vertical">↕</button><button type="button" data-align="bottom" title="Alinhar embaixo">⇣</button></div>
+                <div class="layer-buttons">
+                    <button type="button" data-distribute="h">Distribuir ↔</button>
+                    <button type="button" data-distribute="v">Distribuir ↕</button>
+                </div>
+                <label>Operações de forma</label>
+                <div class="boolean-grid">
+                    <button type="button" id="booleanUnion" title="União: junta as formas em uma só">União</button>
+                    <button type="button" id="booleanSubtract" title="Subtrair: a forma de baixo menos as de cima">Subtrair</button>
+                    <button type="button" id="booleanIntersect" title="Interseção: só o que todas têm em comum">Interseção</button>
+                    <button type="button" id="booleanExclude" title="Excluir sobreposição: tudo, menos onde as formas se cruzam">Excluir</button>
+                    <button type="button" id="booleanDivide" title="Dividir: separa em todas as regiões formadas">Dividir</button>
+                    <button type="button" id="booleanCrop" title="Recortar: a forma de cima serve de molde para as de baixo">Recortar</button>
+                </div>
+                <p class="image-hint">Resultado em curvas editáveis, calculado de forma aproximada (precisão de poucos décimos de pixel).</p>
+                <button type="button" id="textOnPathBtn" class="property-button" title="Selecione 1 texto + 1 caminho">⌒ Texto em caminho</button>
+                <button type="button" id="textInShapeBtn" class="property-button" title="Selecione 1 texto + 1 forma">▢ Texto dentro da forma</button>
+                <button type="button" id="maskCreate" class="property-button" title="A forma de cima recorta a de baixo sem apagar nada">◐ Criar máscara de corte</button>
+                <button type="button" id="groupShapes" class="property-button">▣ Agrupar (Ctrl+G)</button>
+                <button type="button" id="folderCreate" class="property-button">📁 Criar pasta…</button>
+                <button type="button" id="ungroupShapes" class="property-button" hidden>▢ Desagrupar (Ctrl+Shift+G)</button>
+                <button type="button" id="duplicateGroup" class="property-button">＋ Duplicar seleção</button>
+                <button type="button" id="lockGroup" class="property-button">🔒 Travar seleção</button>
+                <button type="button" id="deleteGroup" class="delete-button">Remover seleção</button>
+            </div>
+
+            <div class="layer-separator"></div>
+            <h3 class="layer-heading">Camadas do projeto</h3>
+            <p class="description">Selecione um item para editar.</p>
+            <div id="layersList" class="layers-list">
+                <p class="layers-empty">Nenhum elemento adicional.</p>
+            </div>
+        </aside>
+
+    </main>
+
+    <div id="notification" class="notification"></div>
+
+    <script src="script.js"></script>
+    <script src="studio-intelligence.js"></script>
+</body>
+</html>
