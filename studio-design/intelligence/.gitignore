@@ -1,0 +1,8 @@
+# Segredos e dados locais da Studio Intelligence
+.env
+.env.*
+!.env.example
+data/*
+!data/.gitkeep
+node_modules/
+*.log
