@@ -50,7 +50,7 @@ jobs:
         with:
           node-version: 24
       - name: Instalar CLI da Vercel
-        run: npm install --global vercel@58.4.4
+        run: npm install --global vercel@69.1.0
       - name: Build e deploy
         id: deploy
         shell: bash

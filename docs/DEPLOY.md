@@ -8,8 +8,9 @@ O deploy publica o editor como site estático. O build copia somente o HTML, os 
 2. Com Node.js 24, autentique e vincule o projeto localmente:
 
    ```bash
-   npx vercel@58.4.4 login
-   npx vercel@58.4.4 link
+   npm install --global vercel@69.1.0
+   vercel login
+   vercel link
    ```
 
 3. Em `.vercel/project.json`, consulte `orgId` e `projectId`.
