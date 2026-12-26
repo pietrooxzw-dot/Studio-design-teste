@@ -26,7 +26,8 @@ function mapStatus(status, body, ctx) {
   if (status === 429) return new ApiError(429, 'rate_limited', 'O limite gratuito do provedor foi atingido. Aguarde um pouco e tente de novo.');
   if (status === 402) return new ApiError(502, 'payment_required', 'O provedor pediu pagamento para esta chamada. Nada foi cobrado; escolha um modelo gratuito.');
   const detail = body && body.error && (body.error.message || body.error) ? redact(typeof (body.error.message || body.error) === 'string' ? (body.error.message || body.error) : '', ctx.secrets).slice(0, 160) : '';
-  return new ApiError(502, 'upstream', 'O provedor respondeu com erro ' + status + (detail ? ': ' + detail : '') + '.');
+  const safeDetail = detail.replace(/(?:AIza[0-9A-Za-z_-]{20,}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g, '[redigido]');
+  return new ApiError(502, 'upstream', 'O provedor respondeu com erro HTTP ' + status + (safeDetail ? ': ' + safeDetail : '.') );
 }
 
-module.exports = { requestJson };
+module.exports = { requestJson, mapStatus };
