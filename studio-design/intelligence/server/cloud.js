@@ -4,7 +4,8 @@ const { loadConfig } = require('./config');
 const { ApiError } = require('./errors');
 const { createRateLimiter } = require('./security');
 const gemini = require('./providers/gemini');
-const { SYSTEM_PROMPT } = require('./prompts');
+const { createDesignReply, validateKind } = require('./design-service');
+const { FORMATS } = require('./design-art');
 const { CAPABILITIES } = require('./modules/future');
 
 function createCloudHandler(options) {
@@ -104,6 +105,7 @@ function createCloudHandler(options) {
       const active = publicProvider();
       return send(res, 200, {
         version: '0.2.0', mode: 'cloud', contextMode: 'client', canChangeProvider: false,
+        designOnly: true, artifactFormats: FORMATS,
         active, simulated: false, providers: [active],
         capabilities: CAPABILITIES.map(function (item) {
           return item.id === 'history' ? { id: 'history', label: 'Contexto durante esta conversa', available: true, stage: 'Gemini' } : item;
@@ -116,14 +118,15 @@ function createCloudHandler(options) {
     }
     const body = await readBody(req);
     const messages = route === 'chat' ? messagesFor(body) : null;
+    if (route === 'chat') validateKind(body.kind);
     if (!provider.describe().configured) throw new ApiError(503, 'not_configured', 'O assistente está em configuração. Tente novamente mais tarde.');
     if (!allowRequest()) throw new ApiError(429, 'rate_limited_local', 'Muitas mensagens em pouco tempo. Aguarde um minuto.');
     if (route === 'provider/test') {
       const checked = await provider.check();
       return send(res, 200, { provider: provider.id, ok: checked.ok, detail: checked.detail });
     }
-    const answer = await provider.chat({ system: SYSTEM_PROMPT, messages });
-    return send(res, 200, { reply: { role: 'assistant', content: answer.content, provider: provider.id, model: answer.model, simulated: false } });
+    const answer = await createDesignReply({ provider, messages, kind: body.kind });
+    return send(res, 200, { reply: { role: 'assistant', content: answer.content, provider: provider.id, model: answer.model, simulated: false }, artifact: answer.artifact });
   }
 
   return function handler(req, res) {

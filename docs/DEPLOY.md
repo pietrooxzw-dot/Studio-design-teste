@@ -54,9 +54,13 @@ As mensagens do chat são enviadas ao Google; a prancheta e as imagens do editor
 
 O servidor local continua disponível com `npm start`, em `http://127.0.0.1:8787/`, e mantém o histórico em arquivos, conforme o [guia da IA](../studio-design/intelligence/README.md).
 
-Sem a chave, a interface mostra configuração pendente e o chat retorna `503`; não há resposta simulada ou fallback pago online. Erros de cota são exibidos como `429`. Cada chamada tem saída limitada a 1024 tokens e timeout de até 25 segundos. O limitador de 10 chamadas por minuto funciona por instância da função; a cota compartilhada do projeto é controlada pelo Google, não por um contador global da aplicação.
+Sem a chave, a interface mostra configuração pendente e o chat retorna `503`; não há resposta simulada ou fallback pago online. Erros de cota são exibidos como `429`. Cada pedido aceito usa duas chamadas: classificação de escopo (até 256 tokens) e resposta (até 1500 tokens) ou criação vetorial (até 6000 tokens). Cada chamada tem timeout de até 25 segundos; a função tem duração máxima de 60 segundos. O limitador de 10 pedidos por minuto funciona por instância da função; a cota compartilhada do projeto é controlada pelo Google, não por um contador global da aplicação.
 
-Use um projeto Google AI Studio sem faturamento ativado para manter o uso dentro da cota gratuita. A disponibilidade e os limites variam por projeto e modelo. Consulte a [documentação de preços](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite). Geração de imagens e edição da prancheta por IA permanecem em preparação.
+Use um projeto Google AI Studio sem faturamento ativado para manter o uso dentro da cota gratuita. A disponibilidade e os limites variam por projeto e modelo. Consulte a [documentação de preços](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite).
+
+O guardrail é aplicado no servidor local e online: tentativas explícitas de alterar instruções são recusadas antes da rede, um classificador semântico aprova somente design e respostas inválidas são bloqueadas. Pedidos fora do escopo retornam `403 design_only`. Falhas do classificador não liberam o chat. O formato escolhido pelo cliente não dispensa a verificação de escopo.
+
+Logos, banners, posts e stories são composições vetoriais, não fotografias. O Gemini retorna uma cena JSON; `design-art.js` valida tipos, dimensões, números e cores e constrói o SVG com escape de texto e lista fechada de primitivas. SVG/HTML bruto, scripts, eventos e recursos externos não são aceitos. O navegador exibe como imagem e exporta PNG em canvas, sem dependência adicional no servidor. A prancheta existente não é alterada.
 
 Os projetos do editor são salvos no navegador e ficam associados à origem do site. Projetos da versão local não são transferidos automaticamente para o domínio da Vercel.
 

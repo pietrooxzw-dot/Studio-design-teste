@@ -23,6 +23,11 @@ function create(cfg, runtime) {
     describe() { return { configured: !problem(), model: settings.model, needsKey: true, problem: problem() }; },
     async chat(request) {
       if (problem()) throw new ApiError(503, 'not_configured', problem());
+      const generationConfig = { maxOutputTokens: request.maxOutputTokens || 1024 };
+      if (request.responseSchema) {
+        generationConfig.responseMimeType = 'application/json';
+        generationConfig.responseJsonSchema = request.responseSchema;
+      }
       const response = await requestJson(modelUrl() + ':generateContent', {
         method: 'POST', headers: headers(),
         body: JSON.stringify({
@@ -30,7 +35,7 @@ function create(cfg, runtime) {
           contents: request.messages.map(function (message) {
             return { role: message.role === 'assistant' ? 'model' : 'user', parts: [{ text: message.content }] };
           }),
-          generationConfig: { maxOutputTokens: 1024 }
+          generationConfig
         })
       }, context());
       const candidate = response && response.candidates && response.candidates[0];
