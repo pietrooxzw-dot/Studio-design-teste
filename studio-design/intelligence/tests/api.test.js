@@ -62,7 +62,7 @@ test('troca de provedor persiste e é refletida no status', async function () {
 test('limite por minuto local', async function () {
   const s = await start({ SI_RATE_LIMIT_PER_MINUTE: '3' });
   try {
-    for (let i = 0; i < 3; i++) assert.equal((await api(s, 'POST', '/api/v1/chat', { message: 'oi' })).status, 200);
+    for (let i = 0; i < 3; i++) assert.equal((await api(s, 'POST', '/api/v1/chat', { message: 'Que cores usar?' })).status, 200);
     const r = await api(s, 'POST', '/api/v1/chat', { message: 'oi' });
     assert.equal(r.status, 429); assert.equal(r.json.error.code, 'rate_limited_local');
   } finally { await s.close(); }

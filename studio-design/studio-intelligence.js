@@ -11,7 +11,7 @@
     var isFile = location.protocol === "file:";
     var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
     var base = null;          // "" = mesma origem; ou endereço absoluto do backend local
-    var state = { online: false, status: null, conversationId: null, history: [], busy: false };
+    var state = { online: false, status: null, conversationId: null, history: [], busy: false, artifactUrls: [] };
 
     function chatAvailable() { return state.online && state.status && (state.status.simulated || state.status.active.configured); }
 
@@ -106,7 +106,14 @@
             $("siOffline").textContent = "O assistente está indisponível no momento. Tente atualizar em instantes.";
         }
         $("siTest").disabled = !ready;
-        $("siInput").disabled = !ready; $("siSend").disabled = !ready || state.busy;
+        $("siInput").disabled = !ready || state.busy; $("siSend").disabled = !ready || state.busy;
+        $("siCreationKind").disabled = !ready || state.busy;
+        Array.from($("siCreationKind").options).forEach(function (option) {
+            option.disabled = option.value !== "auto" && (!state.status || !state.status.artifactFormats || !state.status.artifactFormats[option.value]);
+        });
+        if (!ready || state.status.simulated) $("siCreationKind").value = "auto";
+        $("siNewChat").disabled = state.busy;
+        $("siProviderSelect").disabled = state.busy;
         if (!online) setPill($("siModePill"), "idle", "Sem conexão");
         else if (!ready) setPill($("siModePill"), "idle", "Assistente em configuração");
         else if (state.status.simulated) setPill($("siModePill"), "sim", "Modo simulado · sem IA real");
@@ -136,27 +143,76 @@
         return m;
     }
 
+    function clearArtifacts() {
+        state.artifactUrls.forEach(function (url) { URL.revokeObjectURL(url); });
+        state.artifactUrls = [];
+    }
+
+    function download(url, filename) {
+        var a = el("a"); a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    function showArtifact(message, artifact) {
+        if (!artifact || artifact.mimeType !== "image/svg+xml" || typeof artifact.svg !== "string") return;
+        var card = el("div", "si-artifact");
+        var url = URL.createObjectURL(new Blob([artifact.svg], { type: "image/svg+xml;charset=utf-8" }));
+        state.artifactUrls.push(url);
+        // SVG apenas como imagem: nunca inserir o markup do modelo no DOM.
+        var img = el("img", "si-artifact-preview"); img.src = url; img.alt = artifact.title;
+        img.width = artifact.width; img.height = artifact.height;
+        img.addEventListener("load", function () { $("siMessages").scrollTop = $("siMessages").scrollHeight; });
+        card.appendChild(img);
+        card.appendChild(el("strong", "si-artifact-title", artifact.title));
+        card.appendChild(el("p", "si-note", artifact.width + " × " + artifact.height + " px · fundo transparente preservado quando disponível"));
+        var actions = el("div", "si-actions");
+        var svgButton = el("button", "settings-button", "Baixar SVG"); svgButton.type = "button";
+        var pngButton = el("button", "settings-button", "Baixar PNG"); pngButton.type = "button";
+        var status = el("p", "si-result"); status.setAttribute("role", "status");
+        var filename = "studio-" + artifact.kind;
+        svgButton.addEventListener("click", function () { download(url, filename + ".svg"); });
+        pngButton.addEventListener("click", async function () {
+            pngButton.disabled = true; status.textContent = "Preparando PNG…";
+            try {
+                await img.decode();
+                var canvas = document.createElement("canvas"); canvas.width = artifact.width; canvas.height = artifact.height;
+                var context = canvas.getContext("2d");
+                if (!context) throw new Error("Canvas indisponível");
+                context.drawImage(img, 0, 0, canvas.width, canvas.height);
+                var blob = await new Promise(function (resolve) { canvas.toBlob(resolve, "image/png"); });
+                if (!blob) throw new Error("Falha ao exportar");
+                var pngUrl = URL.createObjectURL(blob); download(pngUrl, filename + ".png");
+                setTimeout(function () { URL.revokeObjectURL(pngUrl); }, 10000);
+                status.textContent = "PNG pronto para download.";
+            } catch (e) { status.textContent = "Não foi possível exportar o PNG. Tente novamente ou baixe o SVG."; }
+            finally { pngButton.disabled = false; }
+        });
+        actions.append(svgButton, pngButton); card.append(actions, status); message.appendChild(card);
+    }
+
     async function send(text) {
-        state.busy = true; $("siSend").disabled = true;
+        state.busy = true; render();
         addMessage("user", text);
-        var pending = addMessage("assistant", "Pensando…", null); pending.classList.add("is-pending");
+        var pending = addMessage("assistant", "Validando seu pedido e preparando a criação…", null); pending.classList.add("is-pending");
         try {
-            var body = { message: text, conversationId: state.conversationId || undefined };
+            var body = { message: text, kind: $("siCreationKind").value, conversationId: state.conversationId || undefined };
             if (state.status.contextMode === "client") body.messages = state.history;
             var r = await call("POST", "/chat", body);
             state.conversationId = r.conversationId;
-            state.history.push({ role: "user", content: text.slice(0, 4000) }, { role: "assistant", content: r.reply.content.slice(0, 4000) });
+            var remembered = r.reply.content + (r.artifact ? "\n[Arte " + r.artifact.kind + ": " + r.artifact.title + "]" : "");
+            state.history.push({ role: "user", content: text.slice(0, 4000) }, { role: "assistant", content: remembered.slice(0, 4000) });
             state.history = state.history.slice(-12);
             while (state.history.reduce(function (sum, message) { return sum + message.content.length; }, 0) > 12000) state.history.splice(0, 2);
             pending.remove();
-            addMessage("assistant", r.reply.content, (r.reply.simulated ? "SIMULADO" : r.reply.provider) + " · " + r.reply.model);
+            var reply = addMessage("assistant", r.reply.content, (r.reply.simulated ? "SIMULADO" : r.reply.provider) + " · " + r.reply.model);
+            if (r.artifact) showArtifact(reply, r.artifact);
             if (state.online) { try { state.status = await call("GET", "/status", undefined, 5000); renderFacts(); } catch (e) { /* ignora */ } }
         } catch (e) {
             pending.remove();
-            var m = addMessage("assistant", e.name === "AbortError" ? "A resposta demorou demais." : (e.message || "Falha ao falar com o backend."), "ERRO");
-            m.classList.add("is-error");
+            var m = addMessage("assistant", e.name === "AbortError" ? "A resposta demorou demais." : (e.message || "Falha ao falar com o backend."), e.code === "design_only" ? "SOMENTE DESIGN" : "ERRO");
+            m.classList.add(e.code === "design_only" ? "is-refusal" : "is-error");
             if (e instanceof TypeError) { state.online = false; render(); }
-        } finally { state.busy = false; $("siSend").disabled = !chatAvailable(); if (chatAvailable()) $("siInput").focus(); }
+        } finally { state.busy = false; render(); if (chatAvailable()) $("siInput").focus(); }
     }
 
     $("siForm").addEventListener("submit", function (ev) {
@@ -170,8 +226,10 @@
         if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("siForm").requestSubmit(); }
     });
     $("siNewChat").addEventListener("click", function () {
+        if (state.busy) return;
         state.conversationId = null;
         state.history = [];
+        clearArtifacts();
         var box = $("siMessages"); box.textContent = "";
         box.appendChild(el("p", "si-empty", "Nova conversa iniciada."));
     });
@@ -183,7 +241,7 @@
     });
     $("siProviderSelect").addEventListener("change", async function () {
         var out = $("siTestResult");
-        try { await call("PUT", "/settings", { provider: this.value }); state.status = await call("GET", "/status", undefined, 5000); out.textContent = "Provedor alterado."; out.dataset.ok = "1"; state.conversationId = null; state.history = []; }
+        try { await call("PUT", "/settings", { provider: this.value }); state.status = await call("GET", "/status", undefined, 5000); out.textContent = "Provedor alterado."; out.dataset.ok = "1"; state.conversationId = null; state.history = []; clearArtifacts(); $("siMessages").textContent = ""; }
         catch (e) { out.textContent = "Não foi possível alterar: " + e.message; out.dataset.ok = "0"; }
         render();
     });

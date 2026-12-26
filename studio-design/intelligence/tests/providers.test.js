@@ -9,13 +9,14 @@ test('[simulado] openai-compatible: envia Bearer, system prompt e lê a resposta
   const KEY = 'chave-falsa-de-teste-123456';
   const fp = await fakeProvider(function (req, res, seen) {
     res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(req.url.endsWith('/models') ? { data: [] } : { model: 'fake-1', choices: [{ message: { content: 'olá do falso' } }], usage: { total_tokens: 5 } }));
+    const content = seen.body && seen.body.messages[0].content.includes('classificador de escopo') ? { scope: 'design', action: 'answer' } : { inScope: true, message: 'Sugestão de cores do falso' };
+    res.end(JSON.stringify(req.url.endsWith('/models') ? { data: [] } : { model: 'fake-1', choices: [{ message: { content: JSON.stringify(content) } }], usage: { total_tokens: 5 } }));
   });
   const s = await start({ SI_PROVIDER: 'openai-compatible', SI_OPENAI_BASE_URL: fp.url + '/v1', SI_OPENAI_API_KEY: KEY, SI_OPENAI_MODEL: 'fake-1' });
   try {
     const r = await api(s, 'POST', '/api/v1/chat', { message: 'Oi' });
-    assert.equal(r.status, 200); assert.equal(r.json.reply.content, 'olá do falso'); assert.equal(r.json.reply.simulated, false);
-    const call = fp.seen[0];
+    assert.equal(r.status, 200); assert.equal(r.json.reply.content, 'Sugestão de cores do falso'); assert.equal(r.json.reply.simulated, false);
+    const call = fp.seen[1];
     assert.equal(call.url, '/v1/chat/completions'); assert.equal(call.auth, 'Bearer ' + KEY);
     assert.equal(call.body.messages[0].role, 'system'); assert.match(call.body.messages[0].content, /Studio Intelligence/);
     assert.equal(call.body.messages[1].content, 'Oi');
@@ -58,18 +59,19 @@ test('limite diário protege provedor remoto (não conta o simulado)', async fun
     assert.equal((await api(s, 'GET', '/api/v1/status')).json.limits.remoteRequestsToday, 2);
   } finally { await s.close(); }
   const m = await start({ SI_DAILY_REQUEST_LIMIT: '1' });
-  try { for (let i = 0; i < 3; i++) assert.equal((await api(m, 'POST', '/api/v1/chat', { message: 'x' })).status, 200); } finally { await m.close(); }
+  try { for (let i = 0; i < 3; i++) assert.equal((await api(m, 'POST', '/api/v1/chat', { message: 'Que cores usar?' })).status, 200); } finally { await m.close(); }
 });
 
 test('[simulado] ollama: usa /api/chat e /api/tags', async function () {
-  const fp = await fakeProvider(function (req, res) {
+  const fp = await fakeProvider(function (req, res, seen) {
     res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(req.url === '/api/tags' ? { models: [{ name: 'gemma3:4b' }] } : { model: 'gemma3:4b', message: { role: 'assistant', content: 'resposta local falsa' } }));
+    const content = seen.body && seen.body.messages[0].content.includes('classificador de escopo') ? { scope: 'design', action: 'answer' } : { inScope: true, message: 'Sugestão de cores local falsa' };
+    res.end(JSON.stringify(req.url === '/api/tags' ? { models: [{ name: 'gemma3:4b' }] } : { model: 'gemma3:4b', message: { role: 'assistant', content: JSON.stringify(content) } }));
   });
   const s = await start({ SI_PROVIDER: 'ollama', SI_OLLAMA_URL: fp.url });
   try {
     const r = await api(s, 'POST', '/api/v1/chat', { message: 'oi' });
-    assert.equal(r.json.reply.content, 'resposta local falsa');
+    assert.equal(r.json.reply.content, 'Sugestão de cores local falsa');
     assert.equal(fp.seen[0].url, '/api/chat'); assert.equal(fp.seen[0].body.stream, false);
     assert.equal((await api(s, 'POST', '/api/v1/provider/test')).json.ok, true);
   } finally { await s.close(); await fp.close(); }

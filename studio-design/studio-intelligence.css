@@ -48,6 +48,16 @@
 .si-assistant.is-pending { color: var(--ob-muted); font-style: italic; }
 .si-assistant.is-error { border-color: var(--ob-err); }
 .si-compose { display: flex; gap: 10px; margin-top: 12px; align-items: stretch; }
+.si-scope { margin: 0 0 16px; padding: 10px 12px; border-left: 3px solid var(--ob-primary); background: var(--ob-s1); color: var(--ob-text-2); font-size: 12px; line-height: 1.6; border-radius: 0 8px 8px 0; }
+.si-creation-row { margin-bottom: 14px; }
+.si-messages:has(.si-artifact) { height: 560px; }
+.si-artifact { width: min(100%, 520px); margin-top: 14px; display: grid; gap: 10px; }
+.si-artifact-preview { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; border: 1px solid var(--ob-line); border-radius: 10px; background-color: #fff; background-image: linear-gradient(45deg,#e8e8ec 25%,transparent 25%),linear-gradient(-45deg,#e8e8ec 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e8e8ec 75%),linear-gradient(-45deg,transparent 75%,#e8e8ec 75%); background-size: 20px 20px; background-position: 0 0,0 10px,10px -10px,-10px 0; }
+.si-artifact-title { font-size: 14px; overflow-wrap: anywhere; }
+.si-artifact .si-note, .si-artifact .si-result { margin: 0; }
+.si-artifact .si-actions .settings-button { min-height: 44px; }
+.si-export-note { margin-top: 10px; }
+.si-assistant.is-refusal { border-color: var(--ob-primary); }
 .si-compose textarea { flex: 1; min-width: 0; resize: vertical; min-height: 48px; max-height: 160px; background: var(--ob-s1); color: var(--ob-text); border: 1px solid var(--ob-line-2); border-radius: 10px; padding: 11px 13px; font: inherit; font-size: 14px; }
 .si-compose textarea:focus-visible { outline: 2px solid var(--ob-lav); outline-offset: 1px; border-color: var(--ob-primary); }
 .si-send { flex: none; min-width: 84px; min-height: 48px; border: 0; border-radius: 10px; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; background: linear-gradient(180deg, var(--ob-primary-hi), var(--ob-primary) 55%, var(--ob-primary-lo)); }

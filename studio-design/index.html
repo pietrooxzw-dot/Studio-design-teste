@@ -251,7 +251,7 @@
                     <div class="page-heading">
                         <span class="eyebrow">STUDIO INTELLIGENCE</span>
                         <h2>Assistente de design</h2>
-                        <p>Peça sugestões de cores, tipografia e composição. O assistente responde em texto; a análise da prancheta e a geração de imagens estão em preparação.</p>
+                        <p>Seu espaço de criação com IA, dedicado exclusivamente a design. Crie logos, banners, posts e stories e baixe suas artes em SVG ou PNG.</p>
                     </div>
                     <div class="si-grid">
                         <div class="si-col">
@@ -276,19 +276,31 @@ node server/index.js</pre>
                                 <p class="si-result" id="siTestResult" role="status" aria-live="polite"></p>
                             </div>
                             <div class="si-card">
-                                <div class="si-card-head"><h3>Em preparação</h3></div>
+                                <div class="si-card-head"><h3>Recursos do assistente</h3></div>
                                 <ul class="si-roadmap" id="siRoadmap"></ul>
                             </div>
                         </div>
                         <div class="si-col">
                             <div class="si-card si-chat">
-                                <div class="si-card-head"><h3>Converse com o assistente</h3><button type="button" class="settings-button" id="siNewChat">Nova conversa</button></div>
+                                <div class="si-card-head"><h3>Vamos criar?</h3><button type="button" class="settings-button" id="siNewChat">Nova conversa</button></div>
                                 <div class="si-badge-row"><span class="si-pill" id="siModePill" data-state="idle">Sem conexão</span></div>
-                                <div class="si-messages" id="siMessages" role="log" aria-live="polite"><p class="si-empty">Conte o que você quer criar e peça uma sugestão ao assistente.</p></div>
+                                <p class="si-scope">Somente design · identidade visual, cores, tipografia e composição. Pedidos sobre outros assuntos serão recusados.</p>
+                                <div class="si-row si-creation-row">
+                                    <label for="siCreationKind">O que você quer criar?</label>
+                                    <select id="siCreationKind" disabled>
+                                        <option value="auto">Conversa / detectar pelo pedido</option>
+                                        <option value="logo">Logo · 1024 × 1024</option>
+                                        <option value="banner">Banner · 1920 × 640</option>
+                                        <option value="post">Post · 1080 × 1080</option>
+                                        <option value="story">Story · 1080 × 1920</option>
+                                    </select>
+                                </div>
+                                <div class="si-messages" id="siMessages" role="log" aria-live="polite"><p class="si-empty">Exemplo: “Crie um logo minimalista para a cafeteria Aurora, em verde e creme.”</p></div>
                                 <form class="si-compose" id="siForm">
-                                    <textarea id="siInput" rows="2" maxlength="4000" placeholder="Pergunte sobre cores, tipografia, composição…" aria-label="Mensagem" disabled></textarea>
+                                    <textarea id="siInput" rows="2" maxlength="4000" placeholder="Descreva a marca, os textos, as cores e o estilo da sua peça…" aria-label="Pedido de design" disabled></textarea>
                                     <button type="submit" class="si-send" id="siSend" disabled>Enviar</button>
                                 </form>
+                                <p class="si-note si-export-note">Artes vetoriais com exportação em SVG ou PNG. Cada criação é independente da prancheta; os arquivos podem ser importados no editor.</p>
                                 <p class="si-note" id="siPrivacyNote">As mensagens são processadas pelo provedor selecionado. Sua prancheta não é enviada.</p>
                             </div>
                         </div>

@@ -36,6 +36,14 @@ test('Gemini sem chave fica indisponível e não faz chamadas externas nem fallb
   assert.equal(fetch.mock.callCount(), 0);
 });
 
+test('Gemini aplica JSON Schema e orçamento de saída fornecidos pelo serviço de design', async function (t) {
+  const seen = [];
+  t.mock.method(global, 'fetch', async function (_, options) { seen.push(JSON.parse(options.body)); return json({ candidates: [{ content: { parts: [{ text: '{"scope":"design","action":"answer"}' }] } }] }); });
+  const schema = { type: 'object', properties: { scope: { type: 'string' } }, required: ['scope'] };
+  await provider().chat({ system: 'Classifique o escopo.', messages: [{ role: 'user', content: 'Qual paleta?' }], responseSchema: schema, maxOutputTokens: 256 });
+  assert.deepEqual(seen[0].generationConfig, { maxOutputTokens: 256, responseMimeType: 'application/json', responseJsonSchema: schema });
+});
+
 test('teste de conexão do Gemini consulta o modelo sem gerar conteúdo', async function (t) {
   const calls = [];
   t.mock.method(global, 'fetch', async function (url, options) { calls.push({ url, options }); return json({ name: 'models/gemini-3.5-flash-lite' }); });
@@ -74,7 +82,11 @@ test('Gemini diferencia bloqueio de segurança, resposta vazia e timeout', async
 test('API local também usa o Gemini nativo e preserva histórico e limites existentes', async function (t) {
   const network = global.fetch;
   t.mock.method(global, 'fetch', async function (url, options) {
-    if (String(url).startsWith('https://generativelanguage.googleapis.com/')) return json({ candidates: [{ content: { parts: [{ text: 'Sugestão do Gemini.' }] } }] });
+    if (String(url).startsWith('https://generativelanguage.googleapis.com/')) {
+      const request = JSON.parse(options.body);
+      const result = request.generationConfig.responseJsonSchema.properties.scope ? { scope: 'design', action: 'answer' } : { inScope: true, message: 'Sugestão de cores do Gemini.' };
+      return json({ candidates: [{ content: { parts: [{ text: JSON.stringify(result) }] } }] });
+    }
     return network(url, options);
   });
   const server = await start({ SI_PROVIDER: 'gemini', GEMINI_API_KEY: KEY });
@@ -84,7 +96,7 @@ test('API local também usa o Gemini nativo e preserva histórico e limites exis
   assert.equal(response.json.reply.provider, 'gemini');
   assert.equal(response.json.reply.simulated, false);
   const status = (await api(server, 'GET', '/api/v1/status')).json;
-  assert.equal(status.limits.remoteRequestsToday, 1);
+  assert.equal(status.limits.remoteRequestsToday, 2);
   assert.ok(!JSON.stringify(status).includes(KEY));
   assert.equal((await api(server, 'GET', '/api/v1/conversations/' + response.json.conversationId)).json.messages.length, 2);
 });

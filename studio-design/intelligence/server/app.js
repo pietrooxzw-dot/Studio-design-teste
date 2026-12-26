@@ -7,7 +7,8 @@ const { ApiError } = require('./errors');
 const security = require('./security');
 const { createStore } = require('./store');
 const { createRegistry } = require('./providers');
-const { SYSTEM_PROMPT } = require('./prompts');
+const { createDesignReply, validateKind } = require('./design-service');
+const { FORMATS } = require('./design-art');
 const { CAPABILITIES } = require('./modules/future');
 
 const VERSION = '0.1.0';
@@ -70,10 +71,13 @@ function createApp(cfg) {
       const cur = registry.get(activeSettings().provider);
       return { status: 200, body: {
         version: VERSION,
+        designOnly: true, artifactFormats: cur.kind === 'simulated' ? {} : FORMATS,
         active: providerView(cur),
         simulated: cur.kind === 'simulated',
         providers: registry.list().map(providerView),
-        capabilities: CAPABILITIES,
+        capabilities: CAPABILITIES.map(function (capability) {
+          return capability.requiresRealProvider && cur.kind === 'simulated' ? Object.assign({}, capability, { available: false, stage: 'requer IA real' }) : capability;
+        }),
         limits: { dailyRequestLimit: cfg.dailyRequestLimit, remoteRequestsToday: store.getUsageToday(), rateLimitPerMinute: cfg.rateLimitPerMinute, maxMessageChars: cfg.maxMessageChars }
       } };
     },
@@ -100,6 +104,7 @@ function createApp(cfg) {
       const b = await readBody(req);
       if (typeof b.message !== 'string' || !b.message.trim()) throw new ApiError(400, 'empty_message', 'Escreva uma mensagem.');
       if (b.message.length > cfg.maxMessageChars) throw new ApiError(400, 'message_too_long', 'Mensagem longa demais (máximo ' + cfg.maxMessageChars + ' caracteres).');
+      validateKind(b.kind);
       let convId = null;
       if (b.conversationId != null) {
         if (!store.isValidId(b.conversationId) || !store.getConversation(b.conversationId)) throw new ApiError(404, 'conversation_not_found', 'Conversa não encontrada.');
@@ -114,13 +119,16 @@ function createApp(cfg) {
       const prior = convId ? store.getConversation(convId).messages : [];
       const context = prior.slice(-cfg.contextMessages).map(function (m) { return { role: m.role, content: m.content }; });
       context.push({ role: 'user', content: b.message.trim() });
-      if (remote) store.addRemoteUse();
-      const out = await p.chat({ system: SYSTEM_PROMPT, messages: context });
+      const out = await createDesignReply({ provider: p, messages: context, kind: b.kind, beforeCall: function () {
+        if (!remote) return;
+        if (store.getUsageToday() >= cfg.dailyRequestLimit) throw new ApiError(429, 'daily_limit', 'Limite diário local atingido. Aguarde a renovação da cota.');
+        store.addRemoteUse();
+      } });
       const conv = store.appendMessages(convId, [
         { role: 'user', content: b.message.trim() },
-        { role: 'assistant', content: out.content, provider: p.id, model: out.model, simulated: p.kind === 'simulated' }
+        { role: 'assistant', content: out.content + (out.artifact ? '\n[Arte ' + out.artifact.kind + ': ' + out.artifact.title + ']' : ''), provider: p.id, model: out.model, simulated: p.kind === 'simulated' }
       ]);
-      return { status: 200, body: { conversationId: conv.id, reply: { role: 'assistant', content: out.content, provider: p.id, model: out.model, simulated: p.kind === 'simulated' } } };
+      return { status: 200, body: { conversationId: conv.id, reply: { role: 'assistant', content: out.content, provider: p.id, model: out.model, simulated: p.kind === 'simulated' }, artifact: out.artifact } };
     },
 
     'GET /api/v1/conversations': async function () { return { status: 200, body: { conversations: store.listConversations() } }; }
