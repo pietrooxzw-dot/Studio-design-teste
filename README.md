@@ -1,7 +1,5 @@
 # Studio Design
 
-[![CI e deploy na Vercel](https://github.com/pietrooxzw-dot/Studio-design-teste/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/pietrooxzw-dot/Studio-design-teste/actions/workflows/ci-cd.yml)
-
 Editor gráfico no navegador para criar logotipos, posts, banners e outras peças, com ferramentas vetoriais, camadas e exportação PNG/SVG.
 
 ## Executar localmente
