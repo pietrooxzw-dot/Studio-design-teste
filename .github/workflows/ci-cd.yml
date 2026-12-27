@@ -170,7 +170,7 @@ jobs:
             echo "::error::/api/v1/health respondeu HTTP $health"; exit 1
           fi
       - name: Resumo e comentário no PR
-        if: always()
+        if: always() && steps.deploy.outputs.url != ''
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
