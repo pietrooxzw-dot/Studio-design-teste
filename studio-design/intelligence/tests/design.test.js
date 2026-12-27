@@ -9,7 +9,7 @@ const { start, api } = require('./helpers');
 function composition(extra) {
   return Object.assign({
     inScope: true, message: 'Criei uma composição minimalista para sua marca.', title: 'Aurora', background: 'none',
-    elements: [{ type: 'circle', cx: 512, cy: 380, r: 140, fill: '#164E3B' }, { type: 'text', x: 512, y: 700, text: 'Aurora', fontSize: 100, fontWeight: 700, textAnchor: 'middle', fill: '#164E3B' }]
+    elements: [JSON.stringify({ type: 'circle', cx: 512, cy: 380, r: 140, fill: '#164E3B' }), JSON.stringify({ type: 'text', x: 512, y: 700, text: 'Aurora', fontSize: 100, fontWeight: 700, textAnchor: 'middle', fill: '#164E3B' })]
   }, extra);
 }
 function fake(decision, answer) {
@@ -98,7 +98,7 @@ test('tipo inválido é rejeitado antes de qualquer chamada e formato explícito
 });
 
 test('renderer escapa texto e título sem criar markup executável ou recursos externos', function () {
-  const art = composition({ title: '<img onerror="alert(1)">', elements: [{ type: 'text', x: 10, y: 30, text: '<script>alert("x")</script> & café', fontSize: 20, fill: '#000' }] });
+  const art = composition({ title: '<img onerror="alert(1)">', elements: [JSON.stringify({ type: 'text', x: 10, y: 30, text: '<script>alert("x")</script> & café', fontSize: 20, fill: '#000' })] });
   const result = renderArt(art, 'logo');
   assert.ok(!result.svg.includes('<script>')); assert.ok(!result.svg.includes('<img'));
   assert.ok(result.svg.includes('&lt;script&gt;')); assert.ok(result.svg.includes('&amp; café'));
@@ -106,6 +106,7 @@ test('renderer escapa texto e título sem criar markup executável ou recursos e
 
 test('renderer bloqueia SVG arbitrário, URLs, eventos, atributos estranhos, excesso e números inválidos', function () {
   const bad = [
+    '{malformed',
     { type: 'script', text: 'alert(1)' }, { type: 'foreignObject', text: '<div/>' },
     { type: 'image', href: 'https://example.org/a.png' }, { type: 'rect', x: 0, y: 0, width: 20, height: 20, onclick: 'alert(1)' },
     { type: 'circle', cx: 1, cy: 1, r: 1, fill: 'url(https://example.org)' },
@@ -115,7 +116,7 @@ test('renderer bloqueia SVG arbitrário, URLs, eventos, atributos estranhos, exc
     { type: 'rect', x: 0, y: 0, width: -1, height: 20 }, { type: 'circle', cx: 0, cy: 0, r: 1, opacity: 2 },
     { type: ['circle'], cx: 0, cy: 0, r: 1 }
   ];
-  for (const element of bad) assert.throws(() => renderArt(composition({ elements: [element] }), 'post'), e => e.code === 'invalid_design');
+  for (const element of bad) assert.throws(() => renderArt(composition({ elements: [typeof element === 'string' ? element : JSON.stringify(element)] }), 'post'), e => e.code === 'invalid_design');
   for (const override of [{ background: 'red; onload=alert(1)' }, { elements: [] }, { elements: Array(61).fill(composition().elements[0]) }, { svg: '<svg/>' }]) {
     assert.throws(() => renderArt(composition(override), 'post'), e => e.code === 'invalid_design');
   }

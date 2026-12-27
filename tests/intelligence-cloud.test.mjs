@@ -138,7 +138,7 @@ test('API online entrega um SVG seguro da peça com as dimensões escolhidas', a
     async chat(request) {
       const result = request.responseSchema.properties.scope ? { scope: 'design', action: 'story' } : {
         inScope: true, message: 'Criei seu story.', title: 'Café Aurora', background: '#163A32',
-        elements: [{ type: 'text', x: 100, y: 300, text: 'Café Aurora', fontSize: 80, fill: '#fff' }]
+        elements: [JSON.stringify({ type: 'text', x: 100, y: 300, text: 'Café Aurora', fontSize: 80, fill: '#fff' })]
       };
       return { content: JSON.stringify(result), model: 'test' };
     }

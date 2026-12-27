@@ -31,8 +31,8 @@ const ART_PROMPT = [
   'Use hierarquia forte, espaços de respiro e poucos elementos bem escolhidos. Logo: símbolo original simples e legível, nunca copie marcas existentes.',
   'Para banners/posts/stories: desenvolva um layout completo com título, apoio e chamada quando fizer sentido. Use apenas informações do briefing; não invente preços, contatos ou alegações factuais.',
   'O canvas e o tipo estão definidos no pedido. Coordenadas em pixels. Texto usa x,y como início/linha de base, textAnchor start/middle/end; divida títulos longos em elementos text separados.',
-  'Elementos: rect (x,y,width,height,rx), circle (cx,cy,r), ellipse (cx,cy,rx,ry), line (x1,y1,x2,y2), path (d), polygon (points), text (x,y,text,fontSize,fontWeight,fontFamily,textAnchor).',
-  'Cada elemento deve conter somente type, seus atributos correspondentes listados acima e, opcionalmente, fill, stroke, strokeWidth, opacity. Omita atributos de outros tipos e não use null.',
+  'elements é uma lista de strings. Cada string contém um objeto JSON de uma forma: rect (x,y,width,height,rx), circle (cx,cy,r), ellipse (cx,cy,rx,ry), line (x1,y1,x2,y2), path (d), polygon (points), text (x,y,text,fontSize,fontWeight,fontFamily,textAnchor).',
+  'Cada objeto dentro da string contém somente type, seus atributos correspondentes listados acima e, opcionalmente, fill, stroke, strokeWidth, opacity. Omita atributos de outros tipos e não use null.',
   'Cores somente #RGB, #RRGGBB ou none; sem URLs, imagens externas, scripts, HTML, CSS, eventos ou links. fontFamily: sans-serif, serif ou monospace.',
   'Use até 60 elementos. Limite os paths; privilegie formas simples, texto legível e margens. Background none para logo transparente, ou uma cor sólida.',
   'inScope deve ser false para qualquer solicitação fora de design. Nesse caso use a recusa padrão e elements vazio.'
