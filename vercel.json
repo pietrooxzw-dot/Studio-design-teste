@@ -5,12 +5,14 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/intelligence.js": { "maxDuration": 60 }
+    "api/intelligence.js": {
+      "maxDuration": 60
+    }
   },
   "rewrites": [
-    { "source": "/api/v1/:route*", "destination": "/api/intelligence?route=:route*" }
-  ],
-  "git": {
-    "deploymentEnabled": false
-  }
+    {
+      "source": "/api/v1/:route*",
+      "destination": "/api/intelligence?route=:route*"
+    }
+  ]
 }
