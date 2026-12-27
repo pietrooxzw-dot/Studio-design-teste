@@ -126,7 +126,7 @@ function createCloudHandler(options) {
       return send(res, 200, { provider: provider.id, ok: checked.ok, detail: checked.detail });
     }
     const answer = await createDesignReply({ provider, messages, kind: body.kind });
-    return send(res, 200, { reply: { role: 'assistant', content: answer.content, provider: provider.id, model: answer.model, simulated: false }, artifact: answer.artifact });
+    return send(res, 200, { reply: { role: 'assistant', content: answer.content, provider: provider.id, model: answer.model, simulated: false }, artifact: answer.artifact, notice: answer.notice });
   }
 
   return function handler(req, res) {
@@ -134,9 +134,9 @@ function createCloudHandler(options) {
       const known = error instanceof ApiError;
       const messages = {
         auth: 'A conexão com o Gemini está indisponível. Tente novamente mais tarde.',
-        upstream: 'O Gemini está indisponível no momento. Tente novamente mais tarde.',
         not_found: 'Modelo ou rota não encontrado. Tente novamente mais tarde.'
       };
+      if (known && error.code === 'upstream') console.warn('[studio-intelligence] Gemini upstream:', error.message);
       send(res, known ? error.status : 500, { error: { code: known ? error.code : 'internal', message: known ? (messages[error.code] || error.message) : 'Não foi possível concluir a mensagem.' } });
     });
   };

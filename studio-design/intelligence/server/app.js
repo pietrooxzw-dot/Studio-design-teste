@@ -128,7 +128,7 @@ function createApp(cfg) {
         { role: 'user', content: b.message.trim() },
         { role: 'assistant', content: out.content + (out.artifact ? '\n[Arte ' + out.artifact.kind + ': ' + out.artifact.title + ']' : ''), provider: p.id, model: out.model, simulated: p.kind === 'simulated' }
       ]);
-      return { status: 200, body: { conversationId: conv.id, reply: { role: 'assistant', content: out.content, provider: p.id, model: out.model, simulated: p.kind === 'simulated' }, artifact: out.artifact } };
+      return { status: 200, body: { conversationId: conv.id, reply: { role: 'assistant', content: out.content, provider: p.id, model: out.model, simulated: p.kind === 'simulated' }, artifact: out.artifact, notice: out.notice } };
     },
 
     'GET /api/v1/conversations': async function () { return { status: 200, body: { conversations: store.listConversations() } }; }

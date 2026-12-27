@@ -35,8 +35,20 @@ test('[simulado] openai-compatible: erros 401, 429, 402 e 500 viram mensagens se
       const r = await api(s, 'POST', '/api/v1/chat', { message: 'oi' });
       assert.equal(r.status, httpStatus, String(code)); assert.equal(r.json.error.code, expected);
       assert.ok(!JSON.stringify(r.json).includes(KEY), 'vazou a chave no ' + code);
+      assert.ok(!r.json.error.message.includes(KEY));
     } finally { await s.close(); await fp.close(); }
   }
+});
+
+test('diagnóstico upstream expõe motivo sanitizado sem chave nem dados pessoais', async function () {
+  const { mapStatus } = require('../server/providers/http');
+  const KEY = 'AIza0123456789abcdefghijklmnopqrstuvwxyzABCDE';
+  const error = mapStatus(400, { error: { message: 'Invalid JSON: ' + KEY + ' for user test@example.com' } }, { label: 'Gemini', secrets: [KEY] });
+  assert.equal(error.code, 'upstream');
+  assert.match(error.message, /HTTP 400/);
+  assert.match(error.message, /Invalid JSON/);
+  assert.ok(!error.message.includes(KEY));
+  assert.ok(!error.message.includes('test@example.com'));
 });
 
 test('openai-compatible: remoto sem HTTPS ou sem chave é recusado antes de qualquer rede', async function () {

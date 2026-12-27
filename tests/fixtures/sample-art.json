@@ -1,0 +1,15 @@
+{
+  "inScope": true,
+  "message": "Criei um logo com símbolo circular e nome da marca.",
+  "title": "Logo Aurora",
+  "background": "#fdf6ec",
+  "elements": [
+    { "type": "circle", "cx": 512, "cy": 400, "r": 220, "fill": "#7c3aed" },
+    { "type": "ellipse", "cx": 512, "cy": 400, "rx": 120, "ry": 60, "fill": "#fde68a", "opacity": 0.9 },
+    { "type": "rect", "x": 312, "y": 640, "width": 400, "height": 28, "rx": 14, "fill": "#1f2937" },
+    { "type": "polygon", "points": "512,250 560,380 470,380", "fill": "#ffffff" },
+    { "type": "path", "d": "M300 760 C 400 700 624 700 724 760", "fill": "none", "stroke": "#7c3aed", "strokeWidth": 8 },
+    { "type": "line", "x1": 300, "y1": 820, "x2": 724, "y2": 820, "stroke": "#1f2937", "strokeWidth": 4 },
+    { "type": "text", "x": 512, "y": 740, "text": "AURORA", "fontSize": 72, "fontWeight": 700, "fontFamily": "sans-serif", "textAnchor": "middle", "fill": "#1f2937" }
+  ]
+}
