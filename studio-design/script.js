@@ -6014,7 +6014,11 @@ async function useLibraryTemplate(templateId) {
         confirmText: "Usar modelo"
     });
     if (!confirmed) return;
+    applyLibraryTemplate(template);
+}
 
+// Aplica um modelo (da biblioteca ou gerado pela Studio Intelligence) à prancheta. A confirmação é feita por quem chama.
+function applyLibraryTemplate(template, notice) {
     setCurrentProject(null);
     resetPagesAndFolders();
     getOrderedShapes().forEach(function(shape) { shape.remove(); });
@@ -6039,7 +6043,7 @@ async function useLibraryTemplate(templateId) {
     resetHistory();
     savedSnapshot = null;
     openStudioEditor();
-    showNotification("Modelo carregado! Todos os elementos podem ser editados.");
+    showNotification(notice || "Modelo carregado! Todos os elementos podem ser editados.");
 }
 
 function renderLibraryTemplateCards() {

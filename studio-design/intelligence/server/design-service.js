@@ -54,7 +54,7 @@ async function createDesignReply({ provider, messages, kind, beforeCall }) {
   const check = await call({
     system: GUARD_PROMPT,
     messages: [{ role: 'user', content: JSON.stringify({ requestedFormat: kind, context: messages.slice(0, -1), message: latest }) }],
-    responseSchema: GUARD_SCHEMA, maxOutputTokens: 256
+    responseSchema: GUARD_SCHEMA, maxOutputTokens: 1024
   });
   const decision = parseObject(check.content, 'guard_unavailable');
   if (!['design', 'out_of_scope'].includes(decision.scope) || !ACTIONS.includes(decision.action) || Object.keys(decision).some(function (key) { return !['scope', 'action'].includes(key); })) {
@@ -67,7 +67,7 @@ async function createDesignReply({ provider, messages, kind, beforeCall }) {
   const out = await call({
     system: art ? ART_PROMPT + '\nCanvas definido pelo servidor: ' + JSON.stringify({ kind: action, ...format }) : SYSTEM_PROMPT + '\nResponda somente JSON: {"inScope":true,"message":"resposta sobre design"}. Para pedidos fora do escopo use inScope false e a recusa padrão.',
     messages,
-    responseSchema: art ? ART_SCHEMA : ANSWER_SCHEMA, maxOutputTokens: art ? 6000 : 1500
+    responseSchema: art ? ART_SCHEMA : ANSWER_SCHEMA, maxOutputTokens: art ? 16000 : 4096
   });
   const result = parseObject(out.content, 'invalid_design_response');
   if (result.inScope === false) rejectScope();
@@ -75,7 +75,8 @@ async function createDesignReply({ provider, messages, kind, beforeCall }) {
     throw new ApiError(502, 'invalid_design_response', 'O assistente retornou uma resposta inválida. Tente novamente.');
   }
   if (!art && Object.keys(result).some(function (key) { return !['inScope', 'message'].includes(key); })) throw new ApiError(502, 'invalid_design_response', 'A resposta não passou pela validação.');
-  return { content: result.message.trim(), model: out.model, artifact: art ? renderArt(result, action) : undefined };
+  return { content: result.message.trim(), model: out.model, artifact: art ? renderArt(result, action) : undefined,
+    notice: out.fallback ? 'O Gemini recusou o schema estrito; a resposta foi gerada em modo JSON simples e validada pelo servidor.' : undefined };
 }
 
 module.exports = { createDesignReply, validateKind, GUARD_SCHEMA, ANSWER_SCHEMA };

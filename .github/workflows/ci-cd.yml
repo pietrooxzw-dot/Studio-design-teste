@@ -85,3 +85,97 @@ jobs:
             --meta githubCommitSha="$GITHUB_SHA")"
           printf 'url=%s\n' "$deployment_url" >> "$GITHUB_OUTPUT"
           printf '### Deploy de produção\n\n%s\n' "$deployment_url" >> "$GITHUB_STEP_SUMMARY"
+
+  # Preview de Pull Request: NUNCA usa --prod e NUNCA publica em produção.
+  # Só roda para PRs do próprio repositório (PRs de forks não recebem token OIDC nem segredos).
+  preview:
+    name: Preview na Vercel (PR)
+    needs: validate
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_OIDC_POLICY_ID: ${{ vars.VERCEL_OIDC_POLICY_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - name: Verificar configuração da Vercel
+        shell: bash
+        run: |
+          for variable in VERCEL_ORG_ID VERCEL_PROJECT_ID VERCEL_OIDC_POLICY_ID; do
+            if [[ -z "${!variable}" ]]; then
+              printf '::error::Configure a variável %s em Settings > Secrets and variables > Actions > Variables.\n' "$variable"
+              exit 1
+            fi
+          done
+      - name: Instalar CLI da Vercel
+        run: npm install --global vercel@69.1.0
+      - name: Autenticar na Vercel com token temporário
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ vars.VERCEL_ORG_ID }}
+          policy: ${{ vars.VERCEL_OIDC_POLICY_ID }}
+          audience: https://github.com/pietrooxzw-dot
+      - name: Conferir GEMINI_API_KEY no ambiente Preview (somente o nome, nunca o valor)
+        id: envcheck
+        shell: bash
+        run: |
+          if vercel env ls preview 2>/dev/null | awk '{print $1}' | grep -qx 'GEMINI_API_KEY'; then
+            echo 'configured=true' >> "$GITHUB_OUTPUT"
+            echo 'GEMINI_API_KEY: presente no ambiente Preview.'
+          else
+            echo 'configured=false' >> "$GITHUB_OUTPUT"
+            echo '::warning::GEMINI_API_KEY NÃO está no ambiente Preview da Vercel. Adicione em Project > Settings > Environment Variables (marque Preview) e rode o workflow de novo.'
+          fi
+      - name: Build e deploy de PREVIEW (sem --prod)
+        id: deploy
+        shell: bash
+        run: |
+          vercel pull --yes --environment=preview
+          vercel build
+          deployment_url="$(vercel deploy --prebuilt --yes \
+            --meta githubDeployment=1 \
+            --meta githubCommitRef="$GITHUB_HEAD_REF" \
+            --meta githubCommitSha="${{ github.event.pull_request.head.sha }}")"
+          printf 'url=%s\n' "$deployment_url" >> "$GITHUB_OUTPUT"
+      - name: Testar rotas da API no Preview (sem expor segredos)
+        id: smoke
+        shell: bash
+        run: |
+          url='${{ steps.deploy.outputs.url }}'
+          health="$(curl -s -o /tmp/health.json -w '%{http_code}' --max-time 30 "$url/api/v1/health" || true)"
+          status="$(curl -s -o /tmp/status.json -w '%{http_code}' --max-time 30 "$url/api/v1/status" || true)"
+          page="$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$url/" || true)"
+          configured='desconhecido'
+          if [[ "$status" == "200" ]]; then
+            configured="$(node -e "const s=require('/tmp/status.json');console.log(s.active&&s.active.configured?'sim':'nao')")"
+          fi
+          {
+            echo "page=$page"; echo "health=$health"; echo "status=$status"; echo "configured=$configured"
+          } >> "$GITHUB_OUTPUT"
+          echo "pagina=$page health=$health status=$status gemini_configurado=$configured"
+          if [[ "$health" == "401" || "$health" == "403" ]]; then
+            echo '::notice::O Preview está protegido pela Vercel (Deployment Protection); acesse logado na Vercel.'
+          elif [[ "$health" != "200" ]]; then
+            echo "::error::/api/v1/health respondeu HTTP $health"; exit 1
+          fi
+      - name: Resumo e comentário no PR
+        if: always() && steps.deploy.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          body="$(printf '### Preview da Vercel (NÃO é produção)\n\n- URL: %s\n- Página: HTTP %s\n- /api/v1/health: HTTP %s\n- /api/v1/status: HTTP %s\n- GEMINI_API_KEY presente no ambiente Preview: %s\n- Gemini configurado no backend: %s\n\n> Teste real: peça uma arte na Studio Intelligence e clique em **Abrir no editor**. A geração só conta como corrigida após esse teste.\n' \
+            '${{ steps.deploy.outputs.url }}' '${{ steps.smoke.outputs.page }}' '${{ steps.smoke.outputs.health }}' '${{ steps.smoke.outputs.status }}' '${{ steps.envcheck.outputs.configured }}' '${{ steps.smoke.outputs.configured }}')"
+          printf '%s\n' "$body" >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment '${{ github.event.pull_request.number }}' --repo '${{ github.repository }}' --body "$body" || true

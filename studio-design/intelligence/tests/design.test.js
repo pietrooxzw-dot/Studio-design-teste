@@ -57,7 +57,7 @@ test('orientações de design passam por classificação e resposta estruturada'
   let calls = 0;
   const out = await request(p, 'Qual fonte combina com uma cafeteria?', { beforeCall() { calls++; } });
   assert.equal(out.content, 'Use duas famílias tipográficas.'); assert.equal(out.artifact, undefined); assert.equal(calls, 2);
-  assert.ok(p.seen[1].system.includes('EXCLUSIVAMENTE')); assert.equal(p.seen[1].maxOutputTokens, 1500);
+  assert.ok(p.seen[1].system.includes('EXCLUSIVAMENTE')); assert.equal(p.seen[1].maxOutputTokens, 4096);
 });
 
 test('resposta recusada, malformada ou com campos extras não chega ao usuário', async function () {
@@ -86,7 +86,7 @@ test('todos os formatos geram SVG real com dimensões fixas e apenas primitivas 
     assert.equal(out.artifact.width, FORMATS[kind].width); assert.equal(out.artifact.height, FORMATS[kind].height);
     assert.match(out.artifact.svg, /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
     assert.ok(out.artifact.svg.includes('<circle ')); assert.ok(out.artifact.svg.includes('>Aurora</text>'));
-    assert.equal(p.seen.length, 2); assert.equal(p.seen[1].maxOutputTokens, 6000);
+    assert.equal(p.seen.length, 2); assert.equal(p.seen[1].maxOutputTokens, 16000);
   }
 });
 
