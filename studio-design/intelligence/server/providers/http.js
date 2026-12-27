@@ -1,7 +1,7 @@
 'use strict';
 // Utilitário de requisição JSON com timeout, usado pelos provedores. Traduz falhas em ApiError seguro.
 const { ApiError } = require('../errors');
-const { redact } = require('../security');
+const { redact, scrub } = require('../security');
 
 async function requestJson(url, opts, ctx) {
   const controller = new AbortController();
@@ -20,7 +20,30 @@ async function requestJson(url, opts, ctx) {
   } finally { clearTimeout(timer); }
 }
 
+// Só identificadores no formato ENUM do Google (ex.: PERMISSION_DENIED) podem sair para a tela.
+function enumOnly(value) { return typeof value === 'string' && /^[A-Z][A-Z_]{2,59}$/.test(value) ? value : undefined; }
+
+// Dados de diagnóstico, já sem a chave. Ficam no erro para o log do servidor; a mensagem original NÃO vai para o navegador.
+function diagnosticOf(status, body, ctx) {
+  const error = body && body.error;
+  const raw = error && typeof error === 'object' ? error.message : error;
+  const details = error && Array.isArray(error.details) ? error.details : [];
+  const reason = details.map(function (item) { return item && enumOnly(item.reason); }).filter(Boolean)[0];
+  return {
+    httpStatus: status,
+    providerStatus: enumOnly(error && error.status),
+    reason: reason,
+    providerMessage: typeof raw === 'string' ? scrub(raw, ctx.secrets).slice(0, 600) : ''
+  };
+}
+
 function mapStatus(status, body, ctx) {
+  const error = classify(status, body, ctx);
+  if (status === 401 || status === 403 || status === 404) error.diagnostic = diagnosticOf(status, body, ctx);
+  return error;
+}
+
+function classify(status, body, ctx) {
   if (status === 401 || status === 403) return new ApiError(502, 'auth', 'O provedor recusou a chave de acesso (' + ctx.label + '). Confira a chave no arquivo .env.');
   if (status === 404) return new ApiError(502, 'not_found', 'Modelo ou endereço não encontrado no provedor (' + ctx.label + '). Confira o nome do modelo.');
   if (status === 429) return new ApiError(429, 'rate_limited', 'O limite gratuito do provedor foi atingido. Aguarde um pouco e tente de novo.');

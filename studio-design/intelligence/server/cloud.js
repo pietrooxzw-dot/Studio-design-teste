@@ -129,13 +129,30 @@ function createCloudHandler(options) {
     return send(res, 200, { reply: { role: 'assistant', content: answer.content, provider: provider.id, model: answer.model, simulated: false }, artifact: answer.artifact, notice: answer.notice });
   }
 
+  function codeText(diagnostic) {
+    const parts = ['HTTP ' + diagnostic.httpStatus, diagnostic.providerStatus, diagnostic.reason].filter(Boolean);
+    return ' (' + parts.join(', ') + ')';
+  }
+
+  function routeLabel(req) {
+    try { return routeOf(req) || 'desconhecida'; } catch (_) { return 'desconhecida'; }
+  }
+
   return function handler(req, res) {
     return handle(req, res).catch(function (error) {
       const known = error instanceof ApiError;
+      const diagnostic = known ? error.diagnostic : undefined;
+      // Log somente no servidor (Vercel > Logs): status HTTP e mensagem original do provedor, sem a chave.
+      if (diagnostic) console.warn('[studio-intelligence] Gemini recusou a chamada:', JSON.stringify(Object.assign({ route: routeLabel(req) }, diagnostic)));
+      // Padrão seguro: a mensagem interna do erro nunca vai para a tela nesses dois casos.
       const messages = {
         auth: 'A conexão com o Gemini está indisponível. Tente novamente mais tarde.',
         not_found: 'Modelo ou rota não encontrado. Tente novamente mais tarde.'
       };
+      if (diagnostic) {
+        messages.auth = 'O Google recusou a chamada ao Gemini' + codeText(diagnostic) + '. A chave ou o projeto dela não tem permissão para esta operação. Detalhes nos logs do servidor.';
+        messages.not_found = 'O modelo do Gemini não foi encontrado' + codeText(diagnostic) + '. Confira a variável GEMINI_MODEL. Detalhes nos logs do servidor.';
+      }
       if (known && error.code === 'upstream') console.warn('[studio-intelligence] Gemini upstream:', error.message);
       send(res, known ? error.status : 500, { error: { code: known ? error.code : 'internal', message: known ? (messages[error.code] || error.message) : 'Não foi possível concluir a mensagem.' } });
     });
