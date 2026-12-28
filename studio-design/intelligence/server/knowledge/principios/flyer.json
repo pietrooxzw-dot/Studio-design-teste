@@ -1,0 +1,86 @@
+{
+  "categoria": "flyer",
+  "principios": [
+    {
+      "id": "flyer-01",
+      "nome": "Cabeçalho que funciona na mão",
+      "prioridade": 1,
+      "tags": [
+        "hierarquia",
+        "legibilidade"
+      ],
+      "explicacao": "O panfleto recebe um olhar rápido antes de ir ao bolso ou ao lixo.",
+      "quando_aplicar": "Em toda frente.",
+      "como_aplicar": [
+        "Terço superior com a oferta ou o benefício",
+        "Nome do negócio visível, mas abaixo da promessa em peso"
+      ],
+      "erros_a_evitar": [
+        "Começar por \"Bem-vindos\"",
+        "Nome enorme e nenhuma razão para ler"
+      ],
+      "exemplo": "\"2 pizzas grandes às terças\" antes de \"Forno da Vila\"."
+    },
+    {
+      "id": "flyer-02",
+      "nome": "Blocos para informação prática",
+      "prioridade": 1,
+      "tags": [
+        "composicao",
+        "espacamento"
+      ],
+      "explicacao": "Data, preço, endereço e contato precisam ser achados sem leitura corrida.",
+      "quando_aplicar": "Quando há vários dados.",
+      "como_aplicar": [
+        "Um bloco por assunto, na base ou coluna lateral",
+        "Alinhe rótulos e valores",
+        "Frente para atrair, verso para detalhar"
+      ],
+      "erros_a_evitar": [
+        "Dados soltos pelos cantos",
+        "Ícones em tamanhos diferentes"
+      ],
+      "exemplo": "Base com três colunas: quando, onde, como reservar."
+    },
+    {
+      "id": "flyer-03",
+      "nome": "Preço e condição juntos",
+      "prioridade": 1,
+      "tags": [
+        "publico",
+        "hierarquia"
+      ],
+      "explicacao": "Oferta sem condição visível gera frustração e reclamação.",
+      "quando_aplicar": "Em promoções.",
+      "como_aplicar": [
+        "Preço grande com centavos menores",
+        "Validade e condição logo ao lado, legíveis"
+      ],
+      "erros_a_evitar": [
+        "Condição ilegível no rodapé",
+        "Várias ofertas com o mesmo destaque"
+      ],
+      "exemplo": "\"R$ 39,90\" com \"terças, retirada no balcão\"."
+    },
+    {
+      "id": "flyer-04",
+      "nome": "Preparar para impressão",
+      "prioridade": 2,
+      "tags": [
+        "legibilidade"
+      ],
+      "explicacao": "Corte e papel alteram o resultado.",
+      "quando_aplicar": "Em peça impressa.",
+      "como_aplicar": [
+        "Sangria de cerca de 3 mm e margem segura de 5 mm ou mais",
+        "Corpo mínimo de 8 a 9 pt",
+        "Confirme medidas e cores com a gráfica"
+      ],
+      "erros_a_evitar": [
+        "Moldura fina rente ao corte",
+        "Texto pequeno em negativo sobre várias tintas"
+      ],
+      "exemplo": "Fundo colorido passando da linha de corte."
+    }
+  ]
+}

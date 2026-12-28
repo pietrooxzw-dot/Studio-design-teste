@@ -1,0 +1,87 @@
+{
+  "categoria": "embalagem",
+  "principios": [
+    {
+      "id": "embalagem-01",
+      "nome": "Frente responde três perguntas",
+      "prioridade": 1,
+      "tags": [
+        "hierarquia",
+        "publico"
+      ],
+      "explicacao": "Na prateleira, o comprador quer saber o que é, de quem é e qual variedade.",
+      "quando_aplicar": "No painel frontal.",
+      "como_aplicar": [
+        "Defina a ordem entre produto, marca e sabor conforme a marca seja conhecida ou nova",
+        "Quantidade em posição discreta e legível"
+      ],
+      "erros_a_evitar": [
+        "Nome do produto escondido por ilustração",
+        "Alegações empilhadas"
+      ],
+      "exemplo": "\"Granola\", \"Sítio Alto\", \"cacau e castanha\"."
+    },
+    {
+      "id": "embalagem-02",
+      "nome": "Variações em sistema",
+      "prioridade": 1,
+      "tags": [
+        "identidade",
+        "cores"
+      ],
+      "explicacao": "A linha deve ser reconhecida e cada versão distinguida.",
+      "quando_aplicar": "Quando há sabores ou tamanhos.",
+      "como_aplicar": [
+        "Fixe estrutura e marca",
+        "Mude cor e um elemento por variedade",
+        "Escreva o nome da variedade"
+      ],
+      "erros_a_evitar": [
+        "Layout diferente por sabor",
+        "Cor como única diferença"
+      ],
+      "exemplo": "Mesma faixa, verde para erva-doce e amarelo para maracujá."
+    },
+    {
+      "id": "embalagem-03",
+      "nome": "Pensar no volume, não no retângulo",
+      "prioridade": 2,
+      "tags": [
+        "composicao"
+      ],
+      "explicacao": "Dobras, curvas e fechos escondem partes.",
+      "quando_aplicar": "Ao definir áreas.",
+      "como_aplicar": [
+        "Trabalhe sobre a faca fornecida pelo fabricante",
+        "Afaste texto de dobras",
+        "Repita a marca na face que aparece empilhada"
+      ],
+      "erros_a_evitar": [
+        "Título atravessando uma dobra",
+        "Só a frente desenhada"
+      ],
+      "exemplo": "Lateral com nome e sabor para estoque em pé."
+    },
+    {
+      "id": "embalagem-04",
+      "nome": "Reservar as informações obrigatórias",
+      "prioridade": 1,
+      "tags": [
+        "legibilidade",
+        "publico"
+      ],
+      "explicacao": "Há exigências legais que variam por produto.",
+      "quando_aplicar": "Antes de compor verso e laterais.",
+      "como_aplicar": [
+        "Reserve área para ingredientes, validade, lote, fabricante e código de barras",
+        "Peça o texto oficial ao responsável e confira a norma aplicável",
+        "Nunca invente dados, selos ou alegações"
+      ],
+      "erros_a_evitar": [
+        "Selo \"natural\" ou \"certificado\" sem comprovação",
+        "Código de barras deformado ou sobre fundo escuro"
+      ],
+      "exemplo": "Bloco em branco marcado \"tabela nutricional: a fornecer\"."
+    }
+  ]
+}

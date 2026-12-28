@@ -1,0 +1,105 @@
+{
+  "categoria": "banner",
+  "principios": [
+    {
+      "id": "banner-01",
+      "nome": "Leitura horizontal em dois blocos",
+      "prioridade": 1,
+      "tags": [
+        "composicao",
+        "hierarquia",
+        "equilibrio"
+      ],
+      "explicacao": "Em formato largo, o olhar corre da esquerda para a direita.",
+      "quando_aplicar": "Em 1920×640 e proporções parecidas.",
+      "como_aplicar": [
+        "Mensagem em 45 a 60% de um lado",
+        "Protagonista visual no outro",
+        "Alinhe a ação sob o título"
+      ],
+      "erros_a_evitar": [
+        "Texto atravessando toda a largura",
+        "Elementos pequenos distribuídos como vitrine"
+      ],
+      "exemplo": "Loja de tintas: título à esquerda, três faixas de tinta grandes à direita."
+    },
+    {
+      "id": "banner-02",
+      "nome": "Orçamento de palavras",
+      "prioridade": 1,
+      "tags": [
+        "legibilidade",
+        "generico"
+      ],
+      "explicacao": "Banner compete com a página ou a rua.",
+      "quando_aplicar": "Sempre.",
+      "como_aplicar": [
+        "Título de até 6 palavras, um apoio e uma ação",
+        "Em banner físico, corte ainda mais e aumente o corpo conforme a distância"
+      ],
+      "erros_a_evitar": [
+        "Endereço, redes e lista de serviços juntos"
+      ],
+      "exemplo": "\"Troca de óleo em 30 min\" + \"Sem hora marcada\"."
+    },
+    {
+      "id": "banner-03",
+      "nome": "Área central segura para cortes",
+      "prioridade": 1,
+      "tags": [
+        "composicao"
+      ],
+      "explicacao": "Sites recortam banners de formas diferentes no celular.",
+      "quando_aplicar": "Em banner de site ou capa.",
+      "como_aplicar": [
+        "Concentre título e ação nos cerca de 60% centrais quando houver recorte automático",
+        "Margens laterais só com fundo ou decoração"
+      ],
+      "erros_a_evitar": [
+        "Logo no canto extremo",
+        "Texto que só funciona na largura total"
+      ],
+      "exemplo": "Fundo com formas nas pontas, mensagem protegida no meio."
+    },
+    {
+      "id": "banner-04",
+      "nome": "Ação com cara de ação",
+      "prioridade": 2,
+      "tags": [
+        "hierarquia",
+        "contraste"
+      ],
+      "explicacao": "O leitor precisa saber o próximo passo.",
+      "quando_aplicar": "Em banner promocional ou de site.",
+      "como_aplicar": [
+        "Bloco cheio em cor de destaque com verbo",
+        "Altura de 10 a 15% do banner",
+        "Não repita a cor em enfeites"
+      ],
+      "erros_a_evitar": [
+        "Botão só contornado e fino",
+        "Duas ações iguais"
+      ],
+      "exemplo": "\"Ver ofertas\" em amarelo sobre azul-marinho."
+    },
+    {
+      "id": "banner-05",
+      "nome": "Fundo que apoia sem competir",
+      "prioridade": 2,
+      "tags": [
+        "contraste",
+        "cores"
+      ],
+      "explicacao": "Textura demais atrás do texto destrói a leitura.",
+      "quando_aplicar": "Quando houver padrão ou degradê.",
+      "como_aplicar": [
+        "Baixo contraste interno no fundo",
+        "Área lisa sob o texto"
+      ],
+      "erros_a_evitar": [
+        "Padrão detalhado em toda a largura"
+      ],
+      "exemplo": "Padrão de azulejos só no lado direito, fora do título."
+    }
+  ]
+}

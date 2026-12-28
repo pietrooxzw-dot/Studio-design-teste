@@ -119,9 +119,10 @@ function createApp(cfg) {
       const prior = convId ? store.getConversation(convId).messages : [];
       const context = prior.slice(-cfg.contextMessages).map(function (m) { return { role: m.role, content: m.content }; });
       context.push({ role: 'user', content: b.message.trim() });
-      const out = await createDesignReply({ provider: p, messages: context, kind: b.kind, beforeCall: function () {
+      const out = await createDesignReply({ provider: p, messages: context, kind: b.kind, researcher: cfg.research ? undefined : null, beforeCall: function (optional) {
         if (!remote) return;
-        if (store.getUsageToday() >= cfg.dailyRequestLimit) throw new ApiError(429, 'daily_limit', 'Limite diário local atingido. Aguarde a renovação da cota.');
+        // A análise de referências é opcional: nunca consome a última chamada, reservada para a criação.
+        if (store.getUsageToday() >= cfg.dailyRequestLimit - (optional ? 1 : 0)) throw new ApiError(429, 'daily_limit', 'Limite diário local atingido. Aguarde a renovação da cota.');
         store.addRemoteUse();
       } });
       const conv = store.appendMessages(convId, [

@@ -53,6 +53,7 @@ function loadConfig(env) {
     requestTimeoutMs: int(env.SI_REQUEST_TIMEOUT_MS, 60000, 1000, 300000),
     rateLimitPerMinute: int(env.SI_RATE_LIMIT_PER_MINUTE, 20, 1, 600),
     dailyRequestLimit: int(env.SI_DAILY_REQUEST_LIMIT, 200, 1, 100000),
+    research: bool(env.SI_RESEARCH, true),
     defaultProvider: env.SI_PROVIDER || (env.GEMINI_API_KEY ? 'gemini' : 'mock'),
     gemini: {
       apiKey: String(env.GEMINI_API_KEY || '').trim(),

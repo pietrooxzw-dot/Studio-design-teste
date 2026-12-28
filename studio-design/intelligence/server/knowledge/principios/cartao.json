@@ -1,0 +1,87 @@
+{
+  "categoria": "cartao",
+  "principios": [
+    {
+      "id": "cartao-01",
+      "nome": "Só o que ajuda a contatar",
+      "prioridade": 1,
+      "tags": [
+        "hierarquia",
+        "legibilidade"
+      ],
+      "explicacao": "O cartão é pequeno (no Brasil, comum 9×5 cm).",
+      "quando_aplicar": "Sempre.",
+      "como_aplicar": [
+        "Nome, função, um ou dois contatos e uma rede",
+        "Frente para a marca, verso para os dados"
+      ],
+      "erros_a_evitar": [
+        "Lista de serviços",
+        "Cinco ícones de redes"
+      ],
+      "exemplo": "Frente só com marca; verso com \"Ana Reis, eletricista\" e WhatsApp."
+    },
+    {
+      "id": "cartao-02",
+      "nome": "Legibilidade impressa",
+      "prioridade": 1,
+      "tags": [
+        "legibilidade",
+        "tipografia",
+        "contraste"
+      ],
+      "explicacao": "Na tela o cartão é ampliado; na mão, não.",
+      "quando_aplicar": "Ao definir corpos.",
+      "como_aplicar": [
+        "Nome em 10 a 12 pt, contatos em 7,5 pt ou mais",
+        "Margem de 4 mm",
+        "Evite fios e fontes muito finas"
+      ],
+      "erros_a_evitar": [
+        "Contato em 5 pt",
+        "Letra fina branca sobre fundo escuro"
+      ],
+      "exemplo": "Telefone em 9 pt, peso médio."
+    },
+    {
+      "id": "cartao-03",
+      "nome": "Um recurso de acabamento na ideia",
+      "prioridade": 2,
+      "tags": [
+        "identidade",
+        "generico",
+        "composicao"
+      ],
+      "explicacao": "Um gesto torna o cartão lembrável sem poluir.",
+      "quando_aplicar": "Quando há marca definida.",
+      "como_aplicar": [
+        "Use um recorte do símbolo sangrando uma borda, ou uma cor cheia no verso",
+        "Deixe o restante calmo"
+      ],
+      "erros_a_evitar": [
+        "Marca-d’água atrás dos dados",
+        "Vários efeitos"
+      ],
+      "exemplo": "Arco do símbolo saindo pela borda direita da frente."
+    },
+    {
+      "id": "cartao-04",
+      "nome": "Alinhamento em um eixo",
+      "prioridade": 2,
+      "tags": [
+        "espacamento",
+        "composicao"
+      ],
+      "explicacao": "Poucos elementos tornam qualquer desalinhamento evidente.",
+      "quando_aplicar": "Sempre.",
+      "como_aplicar": [
+        "Uma coluna de dados alinhada ao símbolo",
+        "Espaço dobrado entre identificação e contato"
+      ],
+      "erros_a_evitar": [
+        "Um item em cada canto"
+      ],
+      "exemplo": "Nome e contatos na mesma margem esquerda."
+    }
+  ]
+}

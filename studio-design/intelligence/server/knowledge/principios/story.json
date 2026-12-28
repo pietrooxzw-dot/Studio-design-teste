@@ -1,0 +1,106 @@
+{
+  "categoria": "story",
+  "principios": [
+    {
+      "id": "story-01",
+      "nome": "Respeitar as zonas da interface",
+      "prioridade": 1,
+      "tags": [
+        "composicao",
+        "legibilidade"
+      ],
+      "explicacao": "O topo e a base ficam cobertos por nome do perfil e campo de resposta.",
+      "quando_aplicar": "Em todo 1080×1920.",
+      "como_aplicar": [
+        "Mantenha texto e ação entre cerca de 250 px do topo e 300 px da base",
+        "Use as faixas externas só para fundo e decoração",
+        "Trate os valores como aproximação e confira na plataforma"
+      ],
+      "erros_a_evitar": [
+        "Logo no topo absoluto",
+        "Botão colado na base"
+      ],
+      "exemplo": "Título começa em y=420; ação termina em y=1560."
+    },
+    {
+      "id": "story-02",
+      "nome": "Compor na vertical em três andares",
+      "prioridade": 1,
+      "tags": [
+        "composicao",
+        "hierarquia"
+      ],
+      "explicacao": "Um post esticado deixa buracos; o story é lido de cima para baixo.",
+      "quando_aplicar": "Ao adaptar ou criar.",
+      "como_aplicar": [
+        "Andar 1: gancho",
+        "Andar 2: protagonista visual",
+        "Andar 3: ação",
+        "Dê ao protagonista a maior fatia"
+      ],
+      "erros_a_evitar": [
+        "Copiar o post no meio com faixas vazias",
+        "Espalhar itens sem eixo"
+      ],
+      "exemplo": "\"Sabor novo?\" no alto, pote grande no meio, \"Responda qual\" embaixo."
+    },
+    {
+      "id": "story-03",
+      "nome": "Ler em três segundos",
+      "prioridade": 1,
+      "tags": [
+        "legibilidade",
+        "hierarquia"
+      ],
+      "explicacao": "O story passa sozinho.",
+      "quando_aplicar": "Sempre.",
+      "como_aplicar": [
+        "Até cerca de 15 palavras no total",
+        "Título a partir de 110 px, apoio a partir de 36 px"
+      ],
+      "erros_a_evitar": [
+        "Cardápio inteiro em um story",
+        "Texto corrido"
+      ],
+      "exemplo": "\"Hoje: feijoada\" e \"até 15h\"."
+    },
+    {
+      "id": "story-04",
+      "nome": "Dividir o conteúdo em sequência",
+      "prioridade": 2,
+      "tags": [
+        "composicao"
+      ],
+      "explicacao": "Conteúdo longo funciona melhor em telas encadeadas.",
+      "quando_aplicar": "Quando há mais de uma ideia.",
+      "como_aplicar": [
+        "Gancho, depois detalhe, depois ação",
+        "Repita cor, margem e posição do título"
+      ],
+      "erros_a_evitar": [
+        "Espremer tudo",
+        "Cada tela com um estilo"
+      ],
+      "exemplo": "Três telas: problema, solução, agendamento."
+    },
+    {
+      "id": "story-05",
+      "nome": "Espaço para interação",
+      "prioridade": 2,
+      "tags": [
+        "publico",
+        "composicao"
+      ],
+      "explicacao": "Enquete, link ou caixa são adicionados por cima na plataforma.",
+      "quando_aplicar": "Quando o objetivo é resposta ou clique.",
+      "como_aplicar": [
+        "Reserve uma área calma no andar 3",
+        "Aponte para ela com o texto, sem desenhar um botão falso clicável"
+      ],
+      "erros_a_evitar": [
+        "Preencher a área onde vai o adesivo"
+      ],
+      "exemplo": "\"Vote no próximo sabor\" sobre uma faixa lisa."
+    }
+  ]
+}

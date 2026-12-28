@@ -82,3 +82,9 @@ intelligence/
   data/    (local, ignorado pelo Git) settings · history · usage
   .env.example · .gitignore · package.json
 ```
+
+## Biblioteca de conhecimento e pesquisa de referências (teste)
+
+- `server/knowledge/` + `server/knowledge.js`: o pedido é classificado por palavras-chave (categoria, segmento, direção) e no máximo 10 princípios entram no planejamento da arte.
+- `server/research.js`: só quando o pedido cita referências, inspiração, exemplos ou um estilo nomeado. Usa a API do Wikimedia Commons (licenças abertas), envia até 3 miniaturas ao Gemini em memória e usa apenas princípios gerais. Falhou, a criação continua. `SI_RESEARCH=off` desliga.
+- O Grounding com Google Search não é usado: não está no plano gratuito para os modelos atuais e os termos restringem analisar os resultados.

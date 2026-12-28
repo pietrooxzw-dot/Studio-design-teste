@@ -1,0 +1,205 @@
+{
+  "categoria": "comum",
+  "principios": [
+    {
+      "id": "comum-01",
+      "nome": "Ordem de leitura decidida antes do desenho",
+      "prioridade": 1,
+      "tags": [
+        "hierarquia",
+        "composicao"
+      ],
+      "explicacao": "Sem uma ordem definida, todos os elementos disputam atenção e nada é lido primeiro.",
+      "quando_aplicar": "Em toda peça, antes de posicionar qualquer elemento.",
+      "como_aplicar": [
+        "Numere o conteúdo: 1 (o que faz parar), 2 (o que explica), 3 (o que fazer ou onde)",
+        "Dê ao nível 1 a maior área e o maior contraste",
+        "Junte o que sobrar no nível 3 ou corte",
+        "Aperte os olhos: o nível 1 ainda precisa ser percebido"
+      ],
+      "erros_a_evitar": [
+        "Título, preço e logo do mesmo tamanho",
+        "Três coisas em negrito e caixa alta",
+        "Logo maior que a mensagem sem motivo"
+      ],
+      "exemplo": "Oficina: 1 \"Revisão antes da viagem\", 2 \"freios, óleo e pneus\", 3 \"agende pelo WhatsApp\"."
+    },
+    {
+      "id": "comum-02",
+      "nome": "Escala tipográfica com saltos visíveis",
+      "prioridade": 1,
+      "tags": [
+        "tipografia",
+        "hierarquia"
+      ],
+      "explicacao": "Tamanhos quase iguais parecem erro; saltos claros mostram intenção.",
+      "quando_aplicar": "Sempre que houver mais de um nível de texto.",
+      "como_aplicar": [
+        "Comece pelo corpo de apoio, legível no formato",
+        "Multiplique por cerca de 1,6 para o subtítulo e por 2,5 a 4 para o título",
+        "Use no máximo três tamanhos e dois pesos bem distantes (ex.: 400 e 800)"
+      ],
+      "erros_a_evitar": [
+        "Seis tamanhos diferentes",
+        "Diferenças de 2 ou 4 px entre níveis",
+        "Título longo forçado em corpo enorme"
+      ],
+      "exemplo": "Post 1080 px: apoio 34, subtítulo 56, título 128."
+    },
+    {
+      "id": "comum-03",
+      "nome": "No máximo duas famílias com papéis fixos",
+      "prioridade": 2,
+      "tags": [
+        "tipografia",
+        "identidade"
+      ],
+      "explicacao": "Uma família dá voz ao título; outra garante leitura. Mais que isso dilui a identidade.",
+      "quando_aplicar": "Ao escolher fontes.",
+      "como_aplicar": [
+        "Defina a fonte de voz (título) pelo segmento",
+        "Use uma sem serifa neutra para apoio, ou a mesma família em outro peso",
+        "Reserve a fonte manuscrita a uma ou duas palavras, grandes"
+      ],
+      "erros_a_evitar": [
+        "Duas fontes parecidas (contraste que parece engano)",
+        "Manuscrita em caixa alta ou em texto corrido",
+        "Contorno e sombra para salvar fonte ilegível"
+      ],
+      "exemplo": "Confeitaria: \"Doce Lar\" em manuscrita grande; sabores e telefone em sem serifa."
+    },
+    {
+      "id": "comum-04",
+      "nome": "Contraste medido entre texto e fundo",
+      "prioridade": 1,
+      "tags": [
+        "contraste",
+        "legibilidade",
+        "cores"
+      ],
+      "explicacao": "Cores bonitas lado a lado podem ter luminosidade parecida e sumir na tela do celular.",
+      "quando_aplicar": "Em todo par de texto e fundo.",
+      "como_aplicar": [
+        "Mire 4,5:1 em texto pequeno e 3:1 em texto grande (critério WCAG)",
+        "Sobre degradê, confira o ponto de pior contraste",
+        "Imagine a peça em cinza: texto e fundo precisam continuar separados"
+      ],
+      "erros_a_evitar": [
+        "Cinza claro sobre branco",
+        "Vermelho sobre azul ou verde",
+        "Texto fino sobre cor saturada"
+      ],
+      "exemplo": "Fundo verde-escuro com texto creme funciona; verde médio com texto vermelho não."
+    },
+    {
+      "id": "comum-05",
+      "nome": "Paleta com papéis e proporção",
+      "prioridade": 1,
+      "tags": [
+        "cores",
+        "identidade"
+      ],
+      "explicacao": "Cor vira ferramenta quando cada uma tem função.",
+      "quando_aplicar": "Ao definir cores de qualquer peça.",
+      "como_aplicar": [
+        "Escolha um fundo dominante (cerca de 60%), uma cor de apoio (30%) e um destaque (10%)",
+        "Use o destaque só em ação, preço ou um detalhe de assinatura",
+        "Respeite as cores da marca antes das do segmento"
+      ],
+      "erros_a_evitar": [
+        "Arco-íris sem papel definido",
+        "Destaque espalhado em tudo",
+        "Preto puro e cores neon juntos sem intenção"
+      ],
+      "exemplo": "Pet shop: fundo creme, blocos em azul-petróleo, laranja só no botão \"Agendar banho\"."
+    },
+    {
+      "id": "comum-06",
+      "nome": "Margem generosa e grade única",
+      "prioridade": 1,
+      "tags": [
+        "espacamento",
+        "composicao"
+      ],
+      "explicacao": "Margens e eixos consistentes fazem peças simples parecerem profissionais.",
+      "quando_aplicar": "Em toda composição.",
+      "como_aplicar": [
+        "Margem externa de 6 a 10% do menor lado",
+        "Alinhe textos em um mesmo eixo (esquerda ou centro)",
+        "Use uma unidade de espaçamento (ex.: 24 px) e seus múltiplos"
+      ],
+      "erros_a_evitar": [
+        "Texto encostado na borda",
+        "Mistura de centralizado e alinhado à esquerda sem razão",
+        "Cantos preenchidos só para não sobrar espaço"
+      ],
+      "exemplo": "Post 1080: margem 84; título, apoio e contato começam no mesmo x."
+    },
+    {
+      "id": "comum-07",
+      "nome": "Proximidade agrupa, distância separa",
+      "prioridade": 2,
+      "tags": [
+        "espacamento",
+        "hierarquia"
+      ],
+      "explicacao": "O leitor entende que coisas próximas pertencem ao mesmo assunto.",
+      "quando_aplicar": "Quando há dados de tipos diferentes (oferta, data, contato).",
+      "como_aplicar": [
+        "Dentro do grupo, espaço pequeno; entre grupos, pelo menos o dobro",
+        "Tente resolver com espaço antes de usar caixas e linhas"
+      ],
+      "erros_a_evitar": [
+        "Espaçamento idêntico entre tudo",
+        "Uma caixa para cada frase"
+      ],
+      "exemplo": "Data e horário juntos; endereço separado deles por um respiro maior."
+    },
+    {
+      "id": "comum-08",
+      "nome": "Equilíbrio por peso visual",
+      "prioridade": 2,
+      "tags": [
+        "equilibrio",
+        "composicao"
+      ],
+      "explicacao": "Tamanho, escuridão e saturação têm peso; a peça não precisa ser simétrica para ser estável.",
+      "quando_aplicar": "Em layouts assimétricos ou quando um lado parece cair.",
+      "como_aplicar": [
+        "Oponha um elemento grande e claro a um pequeno e intenso",
+        "Use simetria para tradição e cerimônia; assimetria para movimento",
+        "Confira se o peso não se acumula em um só canto"
+      ],
+      "erros_a_evitar": [
+        "Tudo empilhado no topo com metade vazia sem intenção",
+        "Forma decorativa mais pesada que o título"
+      ],
+      "exemplo": "Título grande à esquerda equilibrado por um círculo pequeno em cor viva no canto oposto."
+    },
+    {
+      "id": "comum-09",
+      "nome": "Direção visual em três decisões",
+      "prioridade": 1,
+      "tags": [
+        "identidade",
+        "direcao",
+        "publico",
+        "generico"
+      ],
+      "explicacao": "Composição genérica nasce de escolher efeitos antes de escolher uma ideia.",
+      "quando_aplicar": "No começo de toda criação.",
+      "como_aplicar": [
+        "Escreva uma frase: para quem, o que oferece, que sensação",
+        "Escolha um eixo de personalidade (artesanal ou industrial, calmo ou enérgico, popular ou exclusivo)",
+        "Traduza em um recurso de assinatura: uma forma, um corte, um ritmo ou um tratamento de letra ligado ao negócio",
+        "Repita esse recurso e dispense o resto"
+      ],
+      "erros_a_evitar": [
+        "Degradê roxo-azul, brilhos e bolhas sem relação com o negócio",
+        "Ícone óbvio solto no centro",
+        "Copiar o clichê do segmento sem nenhuma variação"
+      ],
+      "exemplo": "Padaria de bairro: a curva de um pão vira o recorte do bloco do título e se repete na embalagem."
+    }
+  ]
+}

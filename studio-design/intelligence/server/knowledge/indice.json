@@ -1,0 +1,97 @@
+{
+  "versao": "1.0",
+  "base": "Conhecimento geral de design profissional. Não vem de pesquisa nem de referências analisadas e não foi testado com o Gemini.",
+  "categorias": {
+    "comum": {
+      "arquivo": "principios/comum.json",
+      "formato_studio_intelligence": null,
+      "gerado_hoje": false,
+      "quantidade": 9
+    },
+    "logo": {
+      "arquivo": "principios/logo.json",
+      "formato_studio_intelligence": "1024×1024",
+      "gerado_hoje": true,
+      "quantidade": 6
+    },
+    "post": {
+      "arquivo": "principios/post.json",
+      "formato_studio_intelligence": "1080×1080",
+      "gerado_hoje": true,
+      "quantidade": 6
+    },
+    "story": {
+      "arquivo": "principios/story.json",
+      "formato_studio_intelligence": "1080×1920",
+      "gerado_hoje": true,
+      "quantidade": 5
+    },
+    "banner": {
+      "arquivo": "principios/banner.json",
+      "formato_studio_intelligence": "1920×640",
+      "gerado_hoje": true,
+      "quantidade": 5
+    },
+    "flyer": {
+      "arquivo": "principios/flyer.json",
+      "formato_studio_intelligence": null,
+      "gerado_hoje": false,
+      "quantidade": 4
+    },
+    "cartao": {
+      "arquivo": "principios/cartao.json",
+      "formato_studio_intelligence": null,
+      "gerado_hoje": false,
+      "quantidade": 4
+    },
+    "cardapio": {
+      "arquivo": "principios/cardapio.json",
+      "formato_studio_intelligence": null,
+      "gerado_hoje": false,
+      "quantidade": 4
+    },
+    "embalagem": {
+      "arquivo": "principios/embalagem.json",
+      "formato_studio_intelligence": null,
+      "gerado_hoje": false,
+      "quantidade": 4
+    },
+    "apresentacao": {
+      "arquivo": "principios/apresentacao.json",
+      "formato_studio_intelligence": null,
+      "gerado_hoje": false,
+      "quantidade": 4
+    }
+  },
+  "segmentos": [
+    "alimentacao",
+    "beleza_estetica",
+    "saude",
+    "tecnologia",
+    "moda_varejo",
+    "construcao_servicos",
+    "educacao",
+    "automotivo",
+    "pet",
+    "profissionais_liberais"
+  ],
+  "direcoes": [
+    "minimalista",
+    "editorial",
+    "popular",
+    "artesanal",
+    "elegante",
+    "enérgico",
+    "industrial",
+    "humano",
+    "tecnico"
+  ],
+  "selecao": [
+    "1. Categoria do pedido: todos os princípios de prioridade 1.",
+    "2. Somar até 2 de prioridade 2 da categoria cujas tags batam com o pedido.",
+    "3. Somar até 3 de comum: direção visual (comum-09) sempre; depois os de tags que batam, por prioridade.",
+    "4. Se o segmento for reconhecido, enviar só esse segmento e uma direção.",
+    "5. Nunca passar de 10 princípios; enviar apenas nome, como_aplicar e erros_a_evitar.",
+    "6. O pedido e a marca do cliente prevalecem sobre a biblioteca."
+  ]
+}

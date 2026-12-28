@@ -1,0 +1,76 @@
+{
+  "direcoes": [
+    {
+      "id": "minimalista",
+      "quando": "marca quer calma ou precisão",
+      "composicao": "muito vazio, um elemento focal",
+      "tipografia": "um peso forte e um leve",
+      "cor": "dois tons e um destaque",
+      "risco": "parecer inacabado: compense com alinhamento e escala"
+    },
+    {
+      "id": "editorial",
+      "quando": "conteúdo com opinião, moda, cultura",
+      "composicao": "grade visível, assimetria",
+      "tipografia": "contraste grande de corpo",
+      "cor": "fundo neutro, uma cor viva",
+      "risco": "texto pequeno demais"
+    },
+    {
+      "id": "popular",
+      "quando": "oferta direta, comércio de bairro",
+      "composicao": "blocos cheios, preço dominante",
+      "tipografia": "pesada e larga",
+      "cor": "alto contraste, quentes",
+      "risco": "tudo gritando: mantenha um só destaque principal"
+    },
+    {
+      "id": "artesanal",
+      "quando": "produção própria, origem",
+      "composicao": "formas levemente irregulares, selo simples",
+      "tipografia": "serifa ou manuscrita com parcimônia",
+      "cor": "terrosos",
+      "risco": "falso rústico com texturas e enfeites"
+    },
+    {
+      "id": "elegante",
+      "quando": "premium, cerimônia",
+      "composicao": "eixo central ou margem ampla",
+      "tipografia": "serifa de contraste, caixa alta espaçada",
+      "cor": "poucos tons, baixo ruído",
+      "risco": "contraste fraco por usar dourado claro"
+    },
+    {
+      "id": "enérgico",
+      "quando": "esporte, evento, lançamento",
+      "composicao": "diagonais, sangria, escala extrema",
+      "tipografia": "condensada pesada",
+      "cor": "saturada sobre escuro",
+      "risco": "perder a ordem de leitura"
+    },
+    {
+      "id": "industrial",
+      "quando": "ofício, resistência",
+      "composicao": "blocos ortogonais e ângulos",
+      "tipografia": "sem serifa robusta",
+      "cor": "escuro com cor de sinalização",
+      "risco": "peso excessivo sem respiro"
+    },
+    {
+      "id": "humano",
+      "quando": "saúde, educação, cuidado",
+      "composicao": "cantos arredondados, fluxo simples",
+      "tipografia": "sem serifa aberta",
+      "cor": "claros e médios",
+      "risco": "infantilizar"
+    },
+    {
+      "id": "tecnico",
+      "quando": "software, engenharia",
+      "composicao": "módulos, diagrama",
+      "tipografia": "geométrica e mono",
+      "cor": "escuro ou branco com um acento",
+      "risco": "frieza e clichê futurista"
+    }
+  ]
+}

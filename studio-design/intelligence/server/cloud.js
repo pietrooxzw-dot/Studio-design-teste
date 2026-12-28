@@ -125,7 +125,7 @@ function createCloudHandler(options) {
       const checked = await provider.check();
       return send(res, 200, { provider: provider.id, ok: checked.ok, detail: checked.detail });
     }
-    const answer = await createDesignReply({ provider, messages, kind: body.kind });
+    const answer = await createDesignReply({ provider, messages, kind: body.kind, researcher: cfg.research ? options.researcher : null });
     return send(res, 200, { reply: { role: 'assistant', content: answer.content, provider: provider.id, model: answer.model, simulated: false }, artifact: answer.artifact, notice: answer.notice });
   }
 

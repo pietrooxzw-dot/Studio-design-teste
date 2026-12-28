@@ -1,0 +1,136 @@
+{
+  "categoria": "logo",
+  "principios": [
+    {
+      "id": "logo-01",
+      "nome": "Uma ideia só no símbolo",
+      "prioridade": 1,
+      "tags": [
+        "identidade",
+        "generico"
+      ],
+      "explicacao": "Logo identifica; não precisa contar tudo o que a empresa faz.",
+      "quando_aplicar": "Ao criar marca nova.",
+      "como_aplicar": [
+        "Liste três associações do negócio e escolha a menos óbvia que ainda faça sentido",
+        "Combine no máximo duas ideias em uma forma",
+        "Se não houver boa ideia de símbolo, entregue um logotipo tipográfico bem ajustado"
+      ],
+      "erros_a_evitar": [
+        "Ferramenta + casa + engrenagem juntos",
+        "Lâmpada para \"ideia\", globo para \"mundial\"",
+        "Ilustração detalhada no lugar de símbolo"
+      ],
+      "exemplo": "Marcenaria \"Nó\": a letra O desenhada como o nó da madeira."
+    },
+    {
+      "id": "logo-02",
+      "nome": "Funcionar em uma cor",
+      "prioridade": 1,
+      "tags": [
+        "contraste",
+        "cores"
+      ],
+      "explicacao": "A marca será carimbada, bordada e impressa em preto; a forma precisa bastar.",
+      "quando_aplicar": "Antes de aplicar cor.",
+      "como_aplicar": [
+        "Desenhe em preto sobre branco com formas cheias",
+        "Só depois aplique uma ou duas cores",
+        "Gere também a versão invertida"
+      ],
+      "erros_a_evitar": [
+        "Depender de degradê ou sombra para separar partes",
+        "Três ou mais cores obrigatórias"
+      ],
+      "exemplo": "Símbolo de folha recortado em uma única forma, legível em carimbo."
+    },
+    {
+      "id": "logo-03",
+      "nome": "Teste de tamanho mínimo",
+      "prioridade": 1,
+      "tags": [
+        "legibilidade"
+      ],
+      "explicacao": "O mesmo desenho vai para avatar e fachada.",
+      "quando_aplicar": "Antes de finalizar.",
+      "como_aplicar": [
+        "Imagine o símbolo em 32 px",
+        "Engrosse traços finos e aumente vãos",
+        "Prepare uma redução só com símbolo ou iniciais"
+      ],
+      "erros_a_evitar": [
+        "Linhas finíssimas",
+        "Slogan minúsculo preso ao logo",
+        "Vãos que fecham na redução"
+      ],
+      "exemplo": "Versão completa com \"desde 1998\"; versão avatar só com o monograma."
+    },
+    {
+      "id": "logo-04",
+      "nome": "Desenhar o nome, não apenas digitar",
+      "prioridade": 1,
+      "tags": [
+        "tipografia",
+        "identidade",
+        "generico"
+      ],
+      "explicacao": "Um nome em fonte padrão sem ajuste é o principal sinal de marca genérica.",
+      "quando_aplicar": "Em logotipos e assinaturas.",
+      "como_aplicar": [
+        "Escolha família e peso pelo caráter do negócio",
+        "Ajuste espaçamento entre letras (mais aberto em caixa alta)",
+        "Crie um único detalhe próprio em uma letra ou ligação"
+      ],
+      "erros_a_evitar": [
+        "Várias letras modificadas",
+        "Caixa alta muito apertada",
+        "Manuscrita decorativa em nome longo"
+      ],
+      "exemplo": "\"VERTA\" em caixa alta aberta, com a barra do A deslocada como uma linha de horizonte."
+    },
+    {
+      "id": "logo-05",
+      "nome": "Símbolo e nome com a mesma construção",
+      "prioridade": 2,
+      "tags": [
+        "composicao",
+        "equilibrio",
+        "identidade"
+      ],
+      "explicacao": "Traço, curvas e cantos precisam parecer do mesmo desenho.",
+      "quando_aplicar": "Quando há símbolo e nome.",
+      "como_aplicar": [
+        "Iguale espessura e tipo de canto",
+        "Defina arranjo horizontal e empilhado",
+        "Use a altura de uma letra como área de respiro"
+      ],
+      "erros_a_evitar": [
+        "Ícone de traço fino com nome ultrapesado",
+        "Símbolo encostado no texto",
+        "Proporção em que um esconde o outro"
+      ],
+      "exemplo": "Símbolo de cantos arredondados junto de uma sem serifa de terminais redondos."
+    },
+    {
+      "id": "logo-06",
+      "nome": "Identidade como sistema curto",
+      "prioridade": 2,
+      "tags": [
+        "identidade",
+        "cores",
+        "tipografia"
+      ],
+      "explicacao": "Uma marca reconhecível repete poucas regras em vários lugares.",
+      "quando_aplicar": "Quando o pedido é identidade visual.",
+      "como_aplicar": [
+        "Entregue paleta com papéis, duas fontes e um elemento gráfico derivado do símbolo",
+        "Mostre uma aplicação simples para validar"
+      ],
+      "erros_a_evitar": [
+        "Só o logo apresentado como identidade",
+        "Padrão gráfico sem parentesco com o símbolo"
+      ],
+      "exemplo": "A curva do símbolo vira faixa em sacola, cartão e avatar."
+    }
+  ]
+}

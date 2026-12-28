@@ -1,0 +1,89 @@
+{
+  "categoria": "cardapio",
+  "principios": [
+    {
+      "id": "cardapio-01",
+      "nome": "Seções na ordem do pedido",
+      "prioridade": 1,
+      "tags": [
+        "hierarquia",
+        "composicao"
+      ],
+      "explicacao": "O cliente procura por categoria.",
+      "quando_aplicar": "Ao estruturar.",
+      "como_aplicar": [
+        "Siga entradas, pratos, bebidas e sobremesas, ou o hábito da casa",
+        "Título de seção claramente maior que item",
+        "Poucos itens por bloco"
+      ],
+      "erros_a_evitar": [
+        "Lista contínua",
+        "Ordem pela conveniência da cozinha"
+      ],
+      "exemplo": "Lanchonete: Combos primeiro, depois Lanches, Porções, Bebidas."
+    },
+    {
+      "id": "cardapio-02",
+      "nome": "Linha de item padronizada",
+      "prioridade": 1,
+      "tags": [
+        "legibilidade",
+        "espacamento",
+        "tipografia"
+      ],
+      "explicacao": "Repetição previsível facilita comparar.",
+      "quando_aplicar": "Em todos os itens.",
+      "como_aplicar": [
+        "Nome em peso forte, descrição curta em uma ou duas linhas, preço na mesma posição",
+        "Aproxime preço do nome; evite pontilhados longos"
+      ],
+      "erros_a_evitar": [
+        "Preços flutuando longe",
+        "Descrições em caixa alta"
+      ],
+      "exemplo": "\"Baião da casa  34\" e, abaixo, \"arroz, feijão-verde, queijo coalho\"."
+    },
+    {
+      "id": "cardapio-03",
+      "nome": "Destaque com economia",
+      "prioridade": 2,
+      "tags": [
+        "hierarquia",
+        "cores",
+        "publico"
+      ],
+      "explicacao": "Destacar tudo é não destacar.",
+      "quando_aplicar": "Para pratos que a casa quer vender.",
+      "como_aplicar": [
+        "No máximo um destaque por seção, com moldura leve ou selo",
+        "Não use só a cor para marcar"
+      ],
+      "erros_a_evitar": [
+        "Selos em metade dos itens"
+      ],
+      "exemplo": "\"Da casa\" ao lado de um único prato por seção."
+    },
+    {
+      "id": "cardapio-04",
+      "nome": "Ler no ambiente real",
+      "prioridade": 2,
+      "tags": [
+        "legibilidade",
+        "contraste",
+        "publico"
+      ],
+      "explicacao": "Luz baixa, mesa e celular mudam o que é legível.",
+      "quando_aplicar": "Ao fechar o layout.",
+      "como_aplicar": [
+        "Impresso: corpo de 10 pt ou mais",
+        "Digital por QR: uma coluna, fonte grande",
+        "Fundo liso atrás dos itens"
+      ],
+      "erros_a_evitar": [
+        "PDF de duas colunas no celular",
+        "Texto sobre textura de madeira"
+      ],
+      "exemplo": "Versão de mesa e versão vertical para celular."
+    }
+  ]
+}

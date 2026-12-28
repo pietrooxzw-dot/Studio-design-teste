@@ -41,7 +41,8 @@ function create(cfg, runtime) {
         return JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: request.messages.map(function (message) {
-            return { role: message.role === 'assistant' ? 'model' : 'user', parts: [{ text: message.content }] };
+            const images = (message.images || []).map(function (image) { return { inlineData: { mimeType: image.mimeType, data: image.data } }; });
+            return { role: message.role === 'assistant' ? 'model' : 'user', parts: [{ text: message.content }].concat(images) };
           }),
           generationConfig
         });

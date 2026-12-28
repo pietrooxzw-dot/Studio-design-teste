@@ -1,0 +1,89 @@
+{
+  "categoria": "apresentacao",
+  "principios": [
+    {
+      "id": "apresentacao-01",
+      "nome": "Uma conclusão por slide",
+      "prioridade": 1,
+      "tags": [
+        "hierarquia",
+        "generico"
+      ],
+      "explicacao": "O título deve dizer o ponto, não só o tema.",
+      "quando_aplicar": "Em todo slide de conteúdo.",
+      "como_aplicar": [
+        "Escreva o título como frase afirmativa",
+        "Mantenha abaixo só o que prova a frase"
+      ],
+      "erros_a_evitar": [
+        "Títulos como \"Resultados\"",
+        "Três assuntos no mesmo slide"
+      ],
+      "exemplo": "\"Entregas no prazo subiram neste trimestre\" (com dado fornecido pelo cliente)."
+    },
+    {
+      "id": "apresentacao-02",
+      "nome": "Poucos layouts repetidos",
+      "prioridade": 1,
+      "tags": [
+        "composicao",
+        "identidade",
+        "espacamento"
+      ],
+      "explicacao": "Consistência deixa o público atento ao conteúdo.",
+      "quando_aplicar": "Ao montar o conjunto.",
+      "como_aplicar": [
+        "Defina capa, seção, texto, comparação e dado",
+        "Mesmas margens e posição de título"
+      ],
+      "erros_a_evitar": [
+        "Cada slide com uma grade",
+        "Modelo decorado que rouba espaço"
+      ],
+      "exemplo": "Título sempre no mesmo y."
+    },
+    {
+      "id": "apresentacao-03",
+      "nome": "Mostrar dados com um foco",
+      "prioridade": 2,
+      "tags": [
+        "hierarquia",
+        "cores",
+        "contraste"
+      ],
+      "explicacao": "Um gráfico precisa indicar o que olhar.",
+      "quando_aplicar": "Quando há números reais.",
+      "como_aplicar": [
+        "Destaque a barra do argumento e acinzente o resto",
+        "Rotule direto",
+        "Cite a fonte fornecida"
+      ],
+      "erros_a_evitar": [
+        "Pizza com muitas fatias",
+        "3D",
+        "Números inventados"
+      ],
+      "exemplo": "Só o mês atual em cor de destaque."
+    },
+    {
+      "id": "apresentacao-04",
+      "nome": "Ler do fundo da sala",
+      "prioridade": 2,
+      "tags": [
+        "legibilidade",
+        "tipografia"
+      ],
+      "explicacao": "Projeção reduz contraste e nitidez.",
+      "quando_aplicar": "Em 16:9.",
+      "como_aplicar": [
+        "Em 1920×1080, corpo a partir de 32 px e título a partir de 60 px",
+        "Até cerca de 40 palavras quando há fala"
+      ],
+      "erros_a_evitar": [
+        "Parágrafos lidos em voz alta",
+        "Cinza claro fino"
+      ],
+      "exemplo": "Três linhas curtas em vez de um bloco."
+    }
+  ]
+}

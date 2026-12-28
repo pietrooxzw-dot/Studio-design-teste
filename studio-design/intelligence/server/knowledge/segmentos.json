@@ -1,0 +1,215 @@
+{
+  "aviso": "Pontos de partida. A identidade do cliente tem prioridade. destaque_sobre_fundo abaixo de 4.5 não serve para texto pequeno.",
+  "segmentos": [
+    {
+      "id": "alimentacao",
+      "sensacao": "apetite, frescor, proximidade",
+      "direcoes_sugeridas": [
+        "popular",
+        "artesanal"
+      ],
+      "paleta_inicial": {
+        "fundo": "#FFF4E0",
+        "texto": "#3A1D0F",
+        "destaque": "#C8371B",
+        "texto_sobre_destaque": "#FFFFFF",
+        "contraste_texto_fundo": 14.1,
+        "contraste_sobre_destaque": 5.2,
+        "destaque_sobre_fundo": 4.8
+      },
+      "tipografia": "título encorpado e arredondado; apoio sem serifa",
+      "recurso_proprio": "forma do prato ou ingrediente principal em grande escala",
+      "cliche_a_evitar": "garfo e faca cruzados com chapéu de chef",
+      "cuidado": "Sem foto, desenhe formas simples e apetitosas; não simule prato realista."
+    },
+    {
+      "id": "beleza_estetica",
+      "sensacao": "cuidado, calma, confiança",
+      "direcoes_sugeridas": [
+        "elegante",
+        "minimalista"
+      ],
+      "paleta_inicial": {
+        "fundo": "#F6EEE9",
+        "texto": "#3B2A2A",
+        "destaque": "#9A5A52",
+        "texto_sobre_destaque": "#FFFFFF",
+        "contraste_texto_fundo": 11.8,
+        "contraste_sobre_destaque": 5.3,
+        "destaque_sobre_fundo": 4.6
+      },
+      "tipografia": "serifa de alto contraste no título; sem serifa leve no apoio",
+      "recurso_proprio": "arcos, curvas amplas, muito vazio",
+      "cliche_a_evitar": "silhueta de rosto com folhas",
+      "cuidado": "Fontes finas só em tamanho grande; não prometa resultados."
+    },
+    {
+      "id": "saude",
+      "sensacao": "clareza, acolhimento, segurança",
+      "direcoes_sugeridas": [
+        "minimalista",
+        "humano"
+      ],
+      "paleta_inicial": {
+        "fundo": "#F4FAFA",
+        "texto": "#123A45",
+        "destaque": "#0F7C78",
+        "texto_sobre_destaque": "#FFFFFF",
+        "contraste_texto_fundo": 11.6,
+        "contraste_sobre_destaque": 5.0,
+        "destaque_sobre_fundo": 4.8
+      },
+      "tipografia": "sem serifa aberta, pesos regular e semibold",
+      "recurso_proprio": "blocos arredondados e ícones simples coerentes",
+      "cliche_a_evitar": "cruz, coração e estetoscópio juntos",
+      "cuidado": "Não invente promessas, registros ou dados clínicos."
+    },
+    {
+      "id": "tecnologia",
+      "sensacao": "precisão, fluidez",
+      "direcoes_sugeridas": [
+        "tecnico",
+        "enérgico"
+      ],
+      "paleta_inicial": {
+        "fundo": "#0E1420",
+        "texto": "#F2F5FA",
+        "destaque": "#35D0A5",
+        "texto_sobre_destaque": "#111111",
+        "contraste_texto_fundo": 16.9,
+        "contraste_sobre_destaque": 9.6,
+        "destaque_sobre_fundo": 9.4
+      },
+      "tipografia": "sem serifa geométrica; monoespaçada em detalhes",
+      "recurso_proprio": "grade, módulos, um diagrama que represente o produto",
+      "cliche_a_evitar": "circuitos, cérebro e degradê roxo-azul",
+      "cuidado": "Mostre o que o produto faz em vez de decoração futurista."
+    },
+    {
+      "id": "moda_varejo",
+      "sensacao": "atitude, novidade",
+      "direcoes_sugeridas": [
+        "editorial",
+        "popular"
+      ],
+      "paleta_inicial": {
+        "fundo": "#111111",
+        "texto": "#FFFFFF",
+        "destaque": "#FF5A36",
+        "texto_sobre_destaque": "#111111",
+        "contraste_texto_fundo": 18.9,
+        "contraste_sobre_destaque": 6.1,
+        "destaque_sobre_fundo": 6.1
+      },
+      "tipografia": "condensada grande ou serifa editorial",
+      "recurso_proprio": "palavra gigante, cortes, alinhamento assimétrico",
+      "cliche_a_evitar": "cabide e sacola",
+      "cuidado": "Premium pede menos selos; liquidação pede número dominante."
+    },
+    {
+      "id": "construcao_servicos",
+      "sensacao": "solidez, agilidade, confiança",
+      "direcoes_sugeridas": [
+        "industrial",
+        "popular"
+      ],
+      "paleta_inicial": {
+        "fundo": "#1F2933",
+        "texto": "#FFFFFF",
+        "destaque": "#FFB000",
+        "texto_sobre_destaque": "#111111",
+        "contraste_texto_fundo": 14.8,
+        "contraste_sobre_destaque": 10.3,
+        "destaque_sobre_fundo": 8.1
+      },
+      "tipografia": "sem serifa pesada e larga",
+      "recurso_proprio": "faixas, ângulos de 45 graus, blocos firmes",
+      "cliche_a_evitar": "capacete e engrenagem genéricos",
+      "cuidado": "Contato e região atendida bem visíveis."
+    },
+    {
+      "id": "educacao",
+      "sensacao": "incentivo, clareza",
+      "direcoes_sugeridas": [
+        "humano",
+        "enérgico"
+      ],
+      "paleta_inicial": {
+        "fundo": "#FFFDF5",
+        "texto": "#1D2A57",
+        "destaque": "#E2572B",
+        "texto_sobre_destaque": "#111111",
+        "contraste_texto_fundo": 13.6,
+        "contraste_sobre_destaque": 5.1,
+        "destaque_sobre_fundo": 3.7
+      },
+      "tipografia": "sem serifa amigável de boa leitura",
+      "recurso_proprio": "etapas, marcações, formas que mostrem progresso",
+      "cliche_a_evitar": "capelo e livro aberto",
+      "cuidado": "Adapte à idade de quem lê e de quem decide."
+    },
+    {
+      "id": "automotivo",
+      "sensacao": "desempenho, técnica",
+      "direcoes_sugeridas": [
+        "industrial",
+        "enérgico"
+      ],
+      "paleta_inicial": {
+        "fundo": "#14171A",
+        "texto": "#F5F5F5",
+        "destaque": "#D12B27",
+        "texto_sobre_destaque": "#FFFFFF",
+        "contraste_texto_fundo": 16.5,
+        "contraste_sobre_destaque": 5.1,
+        "destaque_sobre_fundo": 3.5
+      },
+      "tipografia": "sem serifa larga ou condensada em itálico moderado",
+      "recurso_proprio": "diagonais, números grandes, faixas de pista",
+      "cliche_a_evitar": "silhueta genérica de carro esportivo",
+      "cuidado": "Oficina popular precisa de preço e prazo claros, não de luxo."
+    },
+    {
+      "id": "pet",
+      "sensacao": "carinho, alegria, cuidado",
+      "direcoes_sugeridas": [
+        "humano",
+        "popular"
+      ],
+      "paleta_inicial": {
+        "fundo": "#FFF7EC",
+        "texto": "#26374D",
+        "destaque": "#D9622B",
+        "texto_sobre_destaque": "#111111",
+        "contraste_texto_fundo": 11.4,
+        "contraste_sobre_destaque": 5.2,
+        "destaque_sobre_fundo": 3.4
+      },
+      "tipografia": "arredondada no título",
+      "recurso_proprio": "forma de orelha, rabo ou focinho como recorte",
+      "cliche_a_evitar": "patinha repetida em tudo",
+      "cuidado": "Alegre sem infantilizar serviço veterinário."
+    },
+    {
+      "id": "profissionais_liberais",
+      "sensacao": "seriedade, discrição",
+      "direcoes_sugeridas": [
+        "elegante",
+        "editorial"
+      ],
+      "paleta_inicial": {
+        "fundo": "#F7F5F0",
+        "texto": "#17263A",
+        "destaque": "#8A6A2F",
+        "texto_sobre_destaque": "#FFFFFF",
+        "contraste_texto_fundo": 14.0,
+        "contraste_sobre_destaque": 5.0,
+        "destaque_sobre_fundo": 4.6
+      },
+      "tipografia": "serifa sóbria com sem serifa limpa",
+      "recurso_proprio": "fios finos, monograma, grade rigorosa",
+      "cliche_a_evitar": "balança, coluna ou aperto de mãos",
+      "cuidado": "Comunicação sóbria; verifique regras de publicidade da profissão."
+    }
+  ]
+}
