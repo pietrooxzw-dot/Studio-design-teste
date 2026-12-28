@@ -180,3 +180,13 @@ test('seleção: teto de 10 e categorias especiais', () => {
     assert.ok(g.ids.includes('comum-09'));
   }
 });
+
+test('schema simplificado (elementos como texto JSON) convive com biblioteca e pesquisa', async t => {
+  const s = await setup(t, { art: { ...SAMPLE, elements: SAMPLE.elements.map(e => JSON.stringify(e)) } });
+  const r = await s.chat('Pesquise referências e crie um post para uma pizzaria');
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.ok(r.body.artifact.svg.includes('<circle'));
+  assert.deepEqual(artCall(s).body.generationConfig.responseJsonSchema?.properties.elements.items ?? artCall(s).body.generationConfig.responseSchema?.properties.elements.items, { type: artCall(s).body.generationConfig.responseSchema ? 'STRING' : 'string' });
+  assert.match(artCall(s).system, /elements é uma lista de strings/);
+  assert.match(artCall(s).system, /PLANEJAMENTO VISUAL/);
+});

@@ -36,7 +36,9 @@ const ART_SCHEMA = {
   properties: {
     inScope: { type: 'boolean' }, message: { type: 'string' }, title: { type: 'string' },
     background: { type: 'string', description: '#RGB, #RRGGBB ou none' },
-    elements: { type: 'array', maxItems: 60, items: { type: 'object', additionalProperties: false, properties, required: ['type'] } }
+    // Gemini's constrained decoder rejects a large union of optional fields.
+    // Keep each item a string containing one JSON shape; validate it below.
+    elements: { type: 'array', items: { type: 'string' } }
   }, required: ['inScope', 'message', 'title', 'background', 'elements']
 };
 
@@ -55,7 +57,11 @@ function renderArt(design, kind) {
       design.inScope !== true || !text(design.title, 100) || !text(design.message, 2000) || !color(design.background) ||
       !Array.isArray(design.elements) || design.elements.length < 1 || design.elements.length > 60) invalid();
   const max = Math.max(format.width, format.height) * 3;
-  const parts = design.elements.map(function (element) {
+  const parts = design.elements.map(function (encoded) {
+    let element = encoded;
+    if (typeof encoded === 'string') {
+      try { element = JSON.parse(encoded); } catch (_) { invalid(); }
+    }
     if (!isObject(element) || typeof element.type !== 'string' || !Object.hasOwn(FIELDS, element.type)) invalid();
     const type = element.type;
     const fields = FIELDS[type].concat(COMMON);
