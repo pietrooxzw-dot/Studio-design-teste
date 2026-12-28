@@ -7,7 +7,7 @@ const { normalized } = require('./knowledge');
 const API = 'https://commons.wikimedia.org/w/api.php';
 const IMAGE_HOST = 'upload.wikimedia.org';
 const USER_AGENT = 'StudioDesign-StudioIntelligence/0.2 (https://github.com/pietrooxzw-dot/Studio-design-teste)';
-const LIMITS = Object.freeze({ searches: 2, results: 8, images: 3, imageBytes: 600 * 1024, totalMs: 14000, searchMs: 4000, imageMs: 4000, perMinute: 6, perDay: 100 });
+const LIMITS = Object.freeze({ searches: 2, results: 8, images: 3, imageBytes: 600 * 1024, totalMs: 14000, searchMs: 4000, imageMs: 4000, retryWaitMs: 1500, perMinute: 6, perDay: 100 });
 
 // Só estas palavras fixas saem para o Commons: o texto do usuário nunca é enviado.
 const STYLES = [
@@ -120,6 +120,23 @@ function reasonOf(error) {
   return /^(HTTP \d{3}|grande|formato|tempo|api|fetch failed)$/.test(message) ? message : 'erro_desconhecido';
 }
 
+const BUSY = 'api:cirrussearch-too-busy-error';
+
+// Uma única nova tentativa, só quando a busca do Wikimedia está ocupada, com a consulta mais simples e dentro do prazo total.
+async function retryBusy(fetchImpl, query, deadline, limits, startedAt) {
+  const log = function (result) { console.warn('[studio-intelligence] pesquisa Wikimedia ocupada; nova tentativa: ' + result); };
+  if (limits.totalMs - (Date.now() - startedAt) <= limits.retryWaitMs) { log('não feita (sem tempo)'); return null; }
+  await new Promise(function (resolve) { setTimeout(resolve, limits.retryWaitMs); });
+  try {
+    const found = await search(fetchImpl, query, deadline);
+    log(found.length ? 'busca respondeu (' + found.length + ' resultados)' : 'busca respondeu sem resultados');
+    return found;
+  } catch (error) {
+    log('falhou (' + reasonOf(error) + ')');
+    return null;
+  }
+}
+
 function createResearcher(options) {
   options = options || {};
   const fetchImpl = options.fetch || function (url, opts) { return fetch(url, opts); };
@@ -142,7 +159,14 @@ function createResearcher(options) {
     try {
       let found = [];
       for (const query of planned.queries) {
-        found = await search(fetchImpl, query, deadline);
+        try { found = await search(fetchImpl, query, deadline); }
+        catch (error) {
+          if (error.code !== BUSY) throw error;
+          const retried = await retryBusy(fetchImpl, planned.queries[planned.queries.length - 1], deadline, limits, startedAt);
+          if (!retried) return { status: 'unavailable', references: [] };
+          found = retried;
+          break; // a nova tentativa já usou a consulta simplificada: não repetir
+        }
         if (found.length) break;
       }
       if (!found.length) return { status: 'none', references: [] };
