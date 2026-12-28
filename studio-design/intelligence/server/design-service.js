@@ -2,6 +2,7 @@
 const { ApiError } = require('./errors');
 const { SYSTEM_PROMPT, GUARD_PROMPT, ART_PROMPT, REFUSAL } = require('./prompts');
 const { FORMATS, ART_SCHEMA, renderArt } = require('./design-art');
+const { diagnoseDesign } = require('./design-diagnostics');
 const { guidanceFor } = require('./knowledge');
 const { createResearcher, plan } = require('./research');
 
@@ -30,6 +31,18 @@ function parseObject(content, code) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
     return value;
   } catch (_) { throw new ApiError(502, code, 'Não foi possível validar a resposta do assistente. Tente novamente com um pedido de design.'); }
+}
+
+// Só nomes de regras, formas e atributos vão para o log. O erro original é sempre repassado sem alteração.
+function renderChecked(design, kind) {
+  try { return renderArt(design, kind); }
+  catch (error) {
+    if (error && error.code === 'invalid_design') {
+      try { console.warn('[studio-intelligence] composição recusada: ' + JSON.stringify({ formato: kind, ...diagnoseDesign(design, kind) })); }
+      catch (_) { console.warn('[studio-intelligence] composição recusada: diagnóstico indisponível'); }
+    }
+    throw error;
+  }
 }
 
 function validateKind(kind) {
@@ -113,7 +126,7 @@ async function createDesignReply({ provider, messages, kind, beforeCall, researc
     throw new ApiError(502, 'invalid_design_response', 'O assistente retornou uma resposta inválida. Tente novamente.');
   }
   if (!art && Object.keys(result).some(function (key) { return !['inScope', 'message'].includes(key); })) throw new ApiError(502, 'invalid_design_response', 'A resposta não passou pela validação.');
-  return { content: result.message.trim() + researchNote(planned, found), model: out.model, artifact: art ? renderArt(result, action) : undefined,
+  return { content: result.message.trim() + researchNote(planned, found), model: out.model, artifact: art ? renderChecked(result, action) : undefined,
     notice: out.fallback ? 'O Gemini recusou o schema estrito; a resposta foi gerada em modo JSON simples e validada pelo servidor.' : undefined };
 }
 

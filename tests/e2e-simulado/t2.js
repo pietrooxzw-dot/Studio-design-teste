@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 let pass=0,fail=0;const ok=(c,l,x)=>{c?pass++:fail++;console.log(c?'  PASS':'  FAIL',l,c||x===undefined?'':JSON.stringify(x))};
 const U='http://127.0.0.1:8791';
 (async()=>{const b=await chromium.launch();
-for(const [mode,exp] of [['truncated',{img:0,err:/limite de tokens|parou antes/i}],['fail',{img:0,err:/HTTP 500|provedor|erro/i}],['schema',{img:1,notice:/modo JSON simples/}]]){
+for(const [mode,exp] of [['truncated',{img:0,err:/limite de tokens|parou antes/i}],['fail',{img:0,err:/HTTP 500|provedor|erro/i}],['schema',{img:1,notice:/modo JSON simples/}],['invalid',{img:0,err:/composição retornada não é válida/}]]){
  const p=await b.newPage({viewport:{width:1500,height:950}});await p.goto(U+'/__mode/'+mode);await p.goto(U+'/');await p.waitForTimeout(400);
  await p.evaluate(()=>showDashboardPage('intelligence'));await p.waitForFunction(()=>!document.getElementById('siInput').disabled);
  await p.fill('#siInput','Crie um logo');await p.click('#siSend');await p.waitForTimeout(3500);

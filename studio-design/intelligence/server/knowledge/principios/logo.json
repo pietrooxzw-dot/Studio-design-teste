@@ -77,8 +77,8 @@
       "explicacao": "Um nome em fonte padrão sem ajuste é o principal sinal de marca genérica.",
       "quando_aplicar": "Em logotipos e assinaturas.",
       "como_aplicar": [
-        "Escolha família e peso pelo caráter do negócio",
-        "Ajuste espaçamento entre letras (mais aberto em caixa alta)",
+        "Escolha entre sans-serif, serif ou monospace e um peso de 100 a 900 pelo caráter do negócio",
+        "Dê respiro ao nome em caixa alta com peso moderado e margens; em nome curto, pode compor cada letra como um text próprio, em x igualmente espaçados e textAnchor middle",
         "Crie um único detalhe próprio em uma letra ou ligação"
       ],
       "erros_a_evitar": [

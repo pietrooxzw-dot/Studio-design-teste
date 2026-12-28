@@ -13,6 +13,7 @@ globalThis.fetch=async(u,o)=>{
   if(mode.v==='truncated')return J(200,{candidates:[{content:{parts:[]},finishReason:'MAX_TOKENS'}]});
   if(mode.v==='fail')return J(500,{error:{code:500,message:'Internal error',status:'INTERNAL'}});
   if(mode.v==='schema'&&b.generationConfig.responseJsonSchema)return J(400,{error:{code:400,message:'The specified schema produces a constraint that has too many states for serving',status:'INVALID_ARGUMENT'}});
+  if(mode.v==='invalid')return J(200,rep({...SAMPLE,elements:[JSON.stringify({type:'text',x:1,y:20,text:'a',fontSize:40,fontWeight:'bold'})]}));
   return J(200,rep({...SAMPLE,elements:SAMPLE.elements.map(e=>JSON.stringify(e))}));
 };
 const h=cloud.createCloudHandler({env:{GEMINI_API_KEY:'AIza'+'x'.repeat(35)}});

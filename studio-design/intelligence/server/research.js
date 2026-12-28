@@ -65,7 +65,13 @@ async function search(fetchImpl, query, deadline) {
     gsrsearch: query + ' filetype:bitmap|drawing', prop: 'imageinfo', iiprop: 'url|mime|extmetadata', iiurlwidth: '500',
     iiextmetadatafilter: 'LicenseShortName|Artist' }).forEach(function (pair) { url.searchParams.set(pair[0], pair[1]); });
   const body = await (await get(fetchImpl, url.href, LIMITS.searchMs, deadline)).json();
-  if (body && body.error) throw new Error('api');
+  if (body && body.error) {
+    // Registra só o código curto da API (ex.: ratelimited); a mensagem livre pode repetir a consulta e não vai para o log.
+    const error = new Error('api');
+    const code = String(body.error.code || '');
+    error.code = 'api:' + (/^[\w.-]{1,60}$/.test(code) ? code : 'sem_codigo');
+    throw error;
+  }
   const pages = (body && body.query && body.query.pages) || [];
   return pages.slice().sort(function (a, b) { return a.index - b.index; }).map(function (page) {
     const info = page.imageinfo && page.imageinfo[0];
@@ -103,6 +109,17 @@ const ANALYSIS_PROMPT = [
   'Nunca transcreva textos, nomes de marcas, slogans, personagens ou desenhos específicos, nem descreva como reproduzir o layout. Responda somente JSON.'
 ].join('\n');
 
+// Motivo curto e sem dados do pedido: código da API, status HTTP, tempo esgotado ou falha de rede.
+function reasonOf(error) {
+  const name = error && error.name;
+  if (name === 'TimeoutError' || name === 'AbortError') return 'tempo';
+  if (name === 'SyntaxError') return 'resposta_invalida';
+  const code = error && ((typeof error.code === 'string' && error.code) || (error.cause && typeof error.cause.code === 'string' && error.cause.code));
+  if (code) return clean(code, 80);
+  const message = String((error && error.message) || '');
+  return /^(HTTP \d{3}|grande|formato|tempo|api|fetch failed)$/.test(message) ? message : 'erro_desconhecido';
+}
+
 function createResearcher(options) {
   options = options || {};
   const fetchImpl = options.fetch || function (url, opts) { return fetch(url, opts); };
@@ -130,9 +147,14 @@ function createResearcher(options) {
       }
       if (!found.length) return { status: 'none', references: [] };
       stage = 'imagens';
-      const loaded = (await Promise.allSettled(found.slice(0, limits.images + 2).map(function (item) { return download(fetchImpl, item, deadline); })))
+      const downloads = await Promise.allSettled(found.slice(0, limits.images + 2).map(function (item) { return download(fetchImpl, item, deadline); }));
+      const loaded = downloads
         .filter(function (r) { return r.status === 'fulfilled'; }).map(function (r) { return r.value; }).slice(0, limits.images);
-      if (!loaded.length) return { status: 'unavailable', references: [] };
+      if (!loaded.length) {
+        const reasons = downloads.map(function (r) { return r.status === 'rejected' ? reasonOf(r.reason) : null; }).filter(Boolean);
+        console.warn('[studio-intelligence] pesquisa de referências indisponível na etapa imagens: ' + Array.from(new Set(reasons)).join(', '));
+        return { status: 'unavailable', references: [] };
+      }
       stage = 'analise';
       let timer;
       const out = await Promise.race([
@@ -155,7 +177,7 @@ function createResearcher(options) {
       });
       return { status: references.length ? 'ok' : 'none', references };
     } catch (error) {
-      console.warn('[studio-intelligence] pesquisa de referências indisponível na etapa ' + stage + ': ' + clean(error && (error.code || error.message), 80));
+      console.warn('[studio-intelligence] pesquisa de referências indisponível na etapa ' + stage + ': ' + reasonOf(error));
       return { status: 'unavailable', references: [] };
     }
   };
