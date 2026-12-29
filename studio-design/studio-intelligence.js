@@ -118,9 +118,10 @@
         else if (!ready) setPill($("siModePill"), "idle", "Assistente em configuração");
         else if (state.status.simulated) setPill($("siModePill"), "sim", "Modo simulado · sem IA real");
         else setPill($("siModePill"), "real", "IA real · " + state.status.active.label);
-        $("siPrivacyNote").textContent = online && state.status.active.id === "gemini"
+        $("siPrivacyNote").textContent = (online && state.status.active.id === "gemini"
             ? "As mensagens são enviadas ao Google. No plano gratuito, o conteúdo pode ser usado para melhorar os produtos do Google. Sua prancheta não é enviada."
-            : "As mensagens são processadas pelo provedor selecionado. Sua prancheta não é enviada.";
+            : "As mensagens são processadas pelo provedor selecionado. Sua prancheta não é enviada.")
+            + (online && state.status.imageGeneration ? " Quando uma peça usa imagem, a descrição dela é enviada à Cloudflare." : "");
         renderFacts(); renderProviders(); renderRoadmap();
     }
 
@@ -206,6 +207,20 @@
         } catch (e) { return text.length * size * 0.55; }
     }
 
+    function imagesOf(artifact) {
+        return (Array.isArray(artifact.images) ? artifact.images : []).filter(function (i) {
+            return i && typeof i.dataUrl === "string" && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/]+={0,2}$/.test(i.dataUrl) &&
+                [i.x, i.y, i.width, i.height].every(function (n) { return typeof n === "number" && isFinite(n); });
+        });
+    }
+    // Para prévia e download: a imagem entra logo depois do fundo, atrás dos elementos.
+    function composedSvg(artifact) {
+        var tags = imagesOf(artifact).map(function (i) {
+            return '<image x="' + i.x + '" y="' + i.y + '" width="' + i.width + '" height="' + i.height + '" preserveAspectRatio="xMidYMid slice" href="' + i.dataUrl + '"/>';
+        }).join("");
+        return tags ? artifact.svg.replace(/(<\/title>(<rect width="100%" height="100%"[^>]*\/>)?)/, function (m) { return m + tags; }) : artifact.svg;
+    }
+
     // Converte o SVG da arte em um "modelo" no formato da biblioteca do editor. Elementos que não puderem ser convertidos
     // são contados em warnings (nunca ignorados em silêncio).
     function svgToTemplate(artifact) {
@@ -249,6 +264,8 @@
             } catch (e) { warnings.push("Elemento " + (index) + " (" + tag + ") não pôde ser convertido: " + (e && e.message || e)); }
         });
         if (!items.length) throw new Error("A arte não tem elementos convertíveis.");
+        // Imagens geradas ficam na camada de baixo, como elementos de imagem editáveis.
+        items = imagesOf(artifact).map(function (i) { return { type: "image", src: i.dataUrl, fit: "cover", x: i.x + i.width / 2, y: i.y + i.height / 2, w: i.width, h: i.height, color: "#ffffff" }; }).concat(items);
         return { template: { id: "ia-" + artifact.kind, title: artifact.title, category: "ia", label: "Studio Intelligence", size: [artifact.width, artifact.height], bg: bg, search: "", items: items }, transparent: transparent, warnings: warnings };
     }
 
@@ -265,7 +282,7 @@
     function showArtifact(message, artifact) {
         if (!artifact || artifact.mimeType !== "image/svg+xml" || typeof artifact.svg !== "string") return;
         var card = el("div", "si-artifact");
-        var url = URL.createObjectURL(new Blob([artifact.svg], { type: "image/svg+xml;charset=utf-8" }));
+        var url = URL.createObjectURL(new Blob([composedSvg(artifact)], { type: "image/svg+xml;charset=utf-8" }));
         state.artifactUrls.push(url);
         // SVG apenas como imagem: nunca inserir o markup do modelo no DOM.
         var img = el("img", "si-artifact-preview"); img.src = url; img.alt = artifact.title;

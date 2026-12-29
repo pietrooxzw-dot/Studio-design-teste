@@ -88,3 +88,11 @@ intelligence/
 - `server/knowledge/` + `server/knowledge.js`: o pedido é classificado por palavras-chave (categoria, segmento, direção) e no máximo 10 princípios entram no planejamento da arte.
 - `server/research.js`: só quando o pedido cita referências, inspiração, exemplos ou um estilo nomeado. Usa a API do Wikimedia Commons (licenças abertas), envia até 3 miniaturas ao Gemini em memória e usa apenas princípios gerais. Falhou, a criação continua. `SI_RESEARCH=off` desliga.
 - O Grounding com Google Search não é usado: não está no plano gratuito para os modelos atuais e os termos restringem analisar os resultados.
+
+## Imagens com FLUX.1 schnell (desligado por padrão)
+
+- Modelo `@cf/black-forest-labs/flux-1-schnell` no Cloudflare Workers AI, pesos sob Apache-2.0.
+- Variáveis no servidor: `SI_IMAGES=on`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (sensível) e, opcional, `SI_IMAGE_DAILY_LIMIT`.
+- Gratuito: 10.000 neurons por dia no plano Workers Free; acima disso a chamada falha. Em conta Workers Paid o excedente é cobrado: não use.
+- O Gemini decide quando pedir a imagem; uma por peça, atrás de textos e formas editáveis. Falha não interrompe a criação. Sem fallback para outro serviço.
+- Limites locais (4/min, 50/dia) valem por instância do servidor.

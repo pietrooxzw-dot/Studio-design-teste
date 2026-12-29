@@ -1,0 +1,26 @@
+// [SIMULADO] Imagem (Cloudflare falsa): prévia, editor e exportação; falha não derruba a criação.
+const {chromium}=require('playwright');const fs=require('fs');
+let pass=0,fail=0;const ok=(c,l,x)=>{c?pass++:fail++;console.log(c?'  PASS':'  FAIL',l,c||x===undefined?'':JSON.stringify(x))};
+const U='http://127.0.0.1:8791';
+(async()=>{const b=await chromium.launch();
+const open=async(mode)=>{const p=await (await b.newContext({viewport:{width:1500,height:950},acceptDownloads:true})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto(U+'/__mode/'+mode);await p.goto(U+'/');await p.waitForTimeout(400);await p.evaluate(()=>showDashboardPage('intelligence'));await p.waitForFunction(()=>!document.getElementById('siInput').disabled);
+ await p.fill('#siInput','Crie um post para pizzaria');await p.click('#siSend');await p.waitForSelector('#siMessages img',{timeout:15000});await p.waitForTimeout(500);return [p,errs];};
+let [p,errs]=await open('image');
+const svg=await p.evaluate(()=>fetch(document.querySelector('#siMessages img').src).then(r=>r.text()));
+ok(/<image [^>]*data:image\/png/.test(svg),'prévia contém a imagem gerada');
+ok(await p.locator('#siMessages img').evaluate(i=>i.complete&&i.naturalWidth>0),'prévia renderiza');
+ok(/Cloudflare/.test(await p.locator('#siPrivacyNote').innerText()),'aviso de privacidade cita a Cloudflare');
+await p.getByRole('button',{name:'Abrir no editor'}).click();await p.locator('.studio-dialog-confirm').click();await p.waitForTimeout(800);
+const types=await p.evaluate(()=>getOrderedShapes().map(s=>s.dataset.type));
+ok(types[0]==='image'&&types.includes('text'),'imagem atrás e textos editáveis no editor',types);
+await p.click('#exportOpen');await p.waitForSelector('#exportDialog');
+await p.evaluate(()=>{const e=document.getElementById('expFormat');e.value='svg';e.dispatchEvent(new Event('change',{bubbles:true}))});
+const [d]=await Promise.all([p.waitForEvent('download',{timeout:20000}),p.click('#expGo')]);await d.saveAs('/tmp/t3.svg');
+ok(/<image/.test(fs.readFileSync('/tmp/t3.svg','utf8')),'exportação SVG inclui a imagem');
+ok(errs.length===0,'sem erros JS',errs);
+[p,errs]=await open('imagefail');
+ok(/Não consegui gerar a imagem/.test(await p.locator('#siMessages').innerText()),'falha avisada');
+ok(await p.getByRole('button',{name:'Abrir no editor'}).count()===1,'composição sem imagem continua utilizável');
+ok(await p.locator('#siInput').isEnabled(),'conversa continua ativa');
+await b.close();console.log(pass,'pass',fail,'fail');})();

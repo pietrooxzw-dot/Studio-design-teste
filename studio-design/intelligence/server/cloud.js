@@ -4,6 +4,7 @@ const { loadConfig } = require('./config');
 const { ApiError } = require('./errors');
 const { createRateLimiter } = require('./security');
 const gemini = require('./providers/gemini');
+const { createImageGenerator } = require('./providers/flux');
 const { createDesignReply, validateKind } = require('./design-service');
 const { FORMATS } = require('./design-art');
 const { CAPABILITIES } = require('./modules/future');
@@ -13,6 +14,8 @@ function createCloudHandler(options) {
   const cfg = loadConfig(options.env || process.env);
   const provider = options.provider || gemini.create(cfg, { timeoutMs: Math.min(cfg.requestTimeoutMs, 25000) });
   const allowRequest = createRateLimiter(Math.min(cfg.rateLimitPerMinute, 10), options.now);
+
+  const images = options.images || createImageGenerator(cfg.images);
 
   function send(res, status, body) {
     res.writeHead(status, {
@@ -105,7 +108,7 @@ function createCloudHandler(options) {
       const active = publicProvider();
       return send(res, 200, {
         version: '0.2.0', mode: 'cloud', contextMode: 'client', canChangeProvider: false,
-        designOnly: true, artifactFormats: FORMATS,
+        designOnly: true, artifactFormats: FORMATS, imageGeneration: images.enabled,
         active, simulated: false, providers: [active],
         capabilities: CAPABILITIES.map(function (item) {
           return item.id === 'history' ? { id: 'history', label: 'Contexto durante esta conversa', available: true, stage: 'Gemini' } : item;
@@ -125,7 +128,7 @@ function createCloudHandler(options) {
       const checked = await provider.check();
       return send(res, 200, { provider: provider.id, ok: checked.ok, detail: checked.detail });
     }
-    const answer = await createDesignReply({ provider, messages, kind: body.kind, researcher: cfg.research ? options.researcher : null });
+    const answer = await createDesignReply({ provider, messages, kind: body.kind, researcher: cfg.research ? options.researcher : null, images });
     return send(res, 200, { reply: { role: 'assistant', content: answer.content, provider: provider.id, model: answer.model, simulated: false }, artifact: answer.artifact, notice: answer.notice });
   }
 

@@ -59,6 +59,12 @@ function loadConfig(env) {
       apiKey: String(env.GEMINI_API_KEY || '').trim(),
       model: env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
     },
+    images: {
+      enabled: bool(env.SI_IMAGES, false),
+      accountId: String(env.CLOUDFLARE_ACCOUNT_ID || '').trim(),
+      apiToken: String(env.CLOUDFLARE_API_TOKEN || '').trim(),
+      dailyLimit: int(env.SI_IMAGE_DAILY_LIMIT, 50, 1, 150)
+    },
     ollama: {
       baseUrl: env.SI_OLLAMA_URL || 'http://127.0.0.1:11434',
       model: env.SI_OLLAMA_MODEL || 'gemma3:4b'

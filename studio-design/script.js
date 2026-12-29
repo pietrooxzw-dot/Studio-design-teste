@@ -5943,6 +5943,7 @@ function libraryItemToShape(item, layer) {
     if (item.opacity !== undefined) base.opacity = item.opacity;
     if (item.strokeWidth) { base.strokeWidth = item.strokeWidth; base.strokeColor = item.strokeColor; }
     if (item.type === "path") { base.path = JSON.stringify(item.path); if (item.fillNone) base.fillNone = true; }
+    if (item.type === "image") { base.src = item.src; base.fit = item.fit; }
     if (item.type === "text") {
         Object.assign(base, {
             text: item.text, fontFamily: item.font || "Arial", fontSize: String(item.size), fontWeight: item.weight || "400",
