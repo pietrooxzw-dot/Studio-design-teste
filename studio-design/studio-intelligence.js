@@ -3,7 +3,7 @@
    Nenhuma chave de API passa por aqui; o navegador nunca vê segredos. Todo texto vindo da API entra via textContent. */
 (function studioIntelligenceUI() {
     "use strict";
-    var page = document.getElementById("intelligencePage");
+    var page = document.getElementById("studioAi");
     if (!page || typeof showDashboardPage !== "function") return;
 
     var $ = function (id) { return document.getElementById(id); };
@@ -113,6 +113,7 @@
         });
         if (!ready || state.status.simulated) $("siCreationKind").value = "auto";
         $("siNewChat").disabled = state.busy;
+        page.querySelectorAll("[data-si-suggest]").forEach(function (b) { b.disabled = !ready || state.busy; });
         $("siProviderSelect").disabled = state.busy;
         if (!online) setPill($("siModePill"), "idle", "Sem conexão");
         else if (!ready) setPill($("siModePill"), "idle", "Assistente em configuração");
@@ -136,7 +137,6 @@
 
     function addMessage(role, text, meta) {
         var box = $("siMessages");
-        var empty = box.querySelector(".si-empty"); if (empty) empty.remove();
         var m = el("div", "si-msg si-" + role);
         m.appendChild(el("div", "si-msg-text", text));
         if (meta) m.appendChild(el("div", "si-msg-meta", meta));
@@ -361,8 +361,7 @@
         state.conversationId = null;
         state.history = [];
         clearArtifacts();
-        var box = $("siMessages"); box.textContent = "";
-        box.appendChild(el("p", "si-empty", "Nova conversa iniciada."));
+        $("siMessages").textContent = "";
     });
     $("siRefresh").addEventListener("click", refresh);
     $("siTest").addEventListener("click", async function () {
@@ -377,20 +376,36 @@
         render();
     });
 
-    // Navegação: envolve showDashboardPage (mesmo padrão das demais páginas do painel).
+    page.querySelectorAll("[data-si-suggest]").forEach(function (b) {
+        b.addEventListener("click", function () { $("siInput").value = b.dataset.siSuggest; $("siInput").focus(); });
+    });
+
+    // Atalhos da tela inicial: cada um chama uma função que já existe no Studio Design.
+    Array.prototype.forEach.call(document.querySelectorAll("[data-home-action]"), function (b) {
+        b.addEventListener("click", function () {
+            var action = b.dataset.homeAction;
+            if (action === "new") createNewStudioProject();
+            else if (action === "models") showDashboardPage("models");
+            else if (action === "image") { openStudioEditor(); addImageButton.click(); }
+            else if (action === "text") { openStudioEditor(); addTextButton.click(); }
+            else { page.scrollIntoView({ block: "start" }); $("siInput").focus(); }
+        });
+    });
+    // No celular o título fica visível acima do campo, então o campo pede a descrição.
+    var narrow = window.matchMedia("(max-width: 760px)");
+    function adaptPrompt() { $("siInput").placeholder = narrow.matches ? "Descreva o que você quer criar…" : "O que você quer criar hoje?"; $("siInput").rows = narrow.matches ? 4 : 1; }
+    narrow.addEventListener("change", adaptPrompt);
+    adaptPrompt();
+
+    // A IA faz parte da tela inicial. "intelligence" continua aceito como atalho: abre o Início e foca o pedido.
     var prev = showDashboardPage;
     showDashboardPage = function (name) {
-        var result = prev.apply(this, arguments);
-        page.hidden = name !== "intelligence";
-        if (name === "intelligence") {
-            homePage.hidden = true; projectsPage.hidden = true;
-            if (typeof modelsPage !== "undefined" && modelsPage) modelsPage.hidden = true;
-            var settings = document.getElementById("settingsPage"); if (settings) settings.hidden = true;
-            document.querySelectorAll(".dashboard-nav").forEach(function (b) { b.classList.toggle("active", b.dataset.page === "intelligence"); });
-            document.querySelectorAll(".bottom-nav-item").forEach(function (b) { b.classList.toggle("active", b.dataset.bottom === "intelligence"); });
-            refresh();
-        }
+        var ai = name === "intelligence";
+        var args = Array.prototype.slice.call(arguments); if (ai) args[0] = "home";
+        var result = prev.apply(this, args);
+        if (args[0] === "home" && !state.busy) refresh().then(function () { if (ai && chatAvailable()) $("siInput").focus(); });
         return result;
     };
     render();
+    refresh();
 })();

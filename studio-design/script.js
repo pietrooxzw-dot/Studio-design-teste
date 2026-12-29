@@ -1873,7 +1873,7 @@ function selectText() {
     selectedText = true;
     selectionBox.hidden = true;
 
-    logoPreview.style.outline = "2px dashed #8751fb";
+    logoPreview.style.outline = "2px dashed #E9A33B";
     logoPreview.style.outlineOffset = "-2px";
 
     emptyProperties.hidden = true;
@@ -4962,7 +4962,7 @@ function renderVectorOverlay() {
     }));
     group.appendChild(svgElement("path", {
         d: pathToD(path, width, height, 0, 0),
-        fill: "none", stroke: "#8751fb", "stroke-width": 1 * unit, "pointer-events": "none"
+        fill: "none", stroke: "#E9A33B", "stroke-width": 1 * unit, "pointer-events": "none"
     }));
 
     path.nodes.forEach(function(node, index) {
@@ -4973,16 +4973,16 @@ function renderVectorOverlay() {
             if (!node[kind]) return;
             const hx = nx + node[kind][0] * width;
             const hy = ny + node[kind][1] * height;
-            group.appendChild(svgElement("line", { x1: nx, y1: ny, x2: hx, y2: hy, stroke: "#8751fb", "stroke-width": unit, "pointer-events": "none" }));
+            group.appendChild(svgElement("line", { x1: nx, y1: ny, x2: hx, y2: hy, stroke: "#E9A33B", "stroke-width": unit, "pointer-events": "none" }));
             group.appendChild(svgElement("circle", {
-                cx: hx, cy: hy, r: 4 * unit, fill: "#ffffff", stroke: "#8751fb", "stroke-width": unit,
+                cx: hx, cy: hy, r: 4 * unit, fill: "#ffffff", stroke: "#E9A33B", "stroke-width": unit,
                 "data-kind": kind, "data-index": index
             }));
         });
 
         const selected = vectorEdit.sel === index;
         const size = 8 * unit;
-        const attributes = { fill: selected ? "#8751fb" : "#ffffff", stroke: "#6f3df0", "stroke-width": 1.5 * unit, "data-kind": "node", "data-index": index };
+        const attributes = { fill: selected ? "#E9A33B" : "#ffffff", stroke: "#C98624", "stroke-width": 1.5 * unit, "data-kind": "node", "data-index": index };
         if (node.smooth && node.sym) {
             const r = size / 2 + 1.5 * unit;
             delete attributes.x;
@@ -5246,11 +5246,11 @@ function renderPenOverlay() {
     if (!penState || !penState.nodes.length) return;
     const unit = 1 / overlayZoom();
     const path = { closed: false, nodes: penState.nodes.map(function(node) { return { x: node.x, y: node.y, i: node.i, o: node.o }; }) };
-    overlay.appendChild(svgElement("path", { d: pathToD(path, 1, 1, 0, 0), fill: "none", stroke: "#8751fb", "stroke-width": 1.5 * unit, "pointer-events": "none" }));
+    overlay.appendChild(svgElement("path", { d: pathToD(path, 1, 1, 0, 0), fill: "none", stroke: "#E9A33B", "stroke-width": 1.5 * unit, "pointer-events": "none" }));
     penState.nodes.forEach(function(node, index) {
         overlay.appendChild(svgElement("rect", {
             x: node.x - 4 * unit, y: node.y - 4 * unit, width: 8 * unit, height: 8 * unit,
-            fill: index === 0 ? "#8751fb" : "#ffffff", stroke: "#6f3df0", "stroke-width": unit, "pointer-events": "none"
+            fill: index === 0 ? "#E9A33B" : "#ffffff", stroke: "#C98624", "stroke-width": unit, "pointer-events": "none"
         }));
     });
 }
@@ -7954,12 +7954,12 @@ function renderFreeOverlay() {
     if (freeTool === "pencil" && pts.length > 1) {
         overlay.appendChild(svgElement("polyline", {
             points: pts.map(function(p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "),
-            fill: "none", stroke: "#8751fb", "stroke-width": 2 * unit, "stroke-linecap": "round", "stroke-linejoin": "round", "pointer-events": "none"
+            fill: "none", stroke: "#E9A33B", "stroke-width": 2 * unit, "stroke-linecap": "round", "stroke-linejoin": "round", "pointer-events": "none"
         }));
     }
     if (freeTool === "eraser" && pts.length) {
         const last = pts[pts.length - 1];
-        overlay.appendChild(svgElement("circle", { cx: last[0], cy: last[1], r: eraserRadius(), fill: "#8751fb22", stroke: "#8751fb", "stroke-width": unit, "pointer-events": "none" }));
+        overlay.appendChild(svgElement("circle", { cx: last[0], cy: last[1], r: eraserRadius(), fill: "#E9A33B22", stroke: "#E9A33B", "stroke-width": unit, "pointer-events": "none" }));
     }
 }
 
@@ -8743,7 +8743,7 @@ function renderGradientOverlay() {
         const end = index === 0 || index === g.stops.length - 1;
         const selected = gradientSelectedStop === index;
         const handle = svgElement("circle", {
-            cx: p[0], cy: p[1], r: (selected ? 9 : 7) * unit, fill: stop.c, stroke: selected ? "#8751fb" : "#ffffff", "stroke-width": (selected ? 3 : 2.5) * unit,
+            cx: p[0], cy: p[1], r: (selected ? 9 : 7) * unit, fill: stop.c, stroke: selected ? "#E9A33B" : "#ffffff", "stroke-width": (selected ? 3 : 2.5) * unit,
             style: "pointer-events:all;cursor:" + (end && g.type === "radial" ? "default" : "grab")
         });
         handle.setAttribute("data-gradient-stop", String(index));
@@ -9395,7 +9395,7 @@ function startImageCrop(shape) {
     ghost.style.cssText = "position:absolute;opacity:.35;pointer-events:none;max-width:none;object-fit:fill;left:" + F.x + "px;top:" + F.y + "px;width:" + F.w + "px;height:" + F.h + "px";
     const rect = document.createElement("div");
     rect.className = "crop-rect";
-    rect.style.cssText = "position:absolute;overflow:hidden;outline:2px dashed #8751fb;cursor:move;box-sizing:border-box";
+    rect.style.cssText = "position:absolute;overflow:hidden;outline:2px dashed #E9A33B;cursor:move;box-sizing:border-box";
     const inner = document.createElement("img");
     inner.src = img.src; inner.draggable = false;
     inner.style.cssText = "position:absolute;pointer-events:none;max-width:none;object-fit:fill;width:" + F.w + "px;height:" + F.h + "px";
@@ -9407,7 +9407,7 @@ function startImageCrop(shape) {
     handles.forEach(function(hd) {
         const el = document.createElement("div");
         el.className = "crop-handle"; el.dataset.cropHandle = hd[0];
-        el.style.cssText = "position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;background:#fff;border:2px solid #8751fb;border-radius:3px;box-sizing:border-box;cursor:" + hd[0] + "-resize;touch-action:none";
+        el.style.cssText = "position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;background:#fff;border:2px solid #E9A33B;border-radius:3px;box-sizing:border-box;cursor:" + hd[0] + "-resize;touch-action:none";
         el._fx = hd[1]; el._fy = hd[2];
         layer.appendChild(el);
         cropState.handleEls.push(el);
@@ -11854,7 +11854,7 @@ canvasViewport.addEventListener("pointerdown", function(event) {
     svg.setAttribute("class", "lasso-overlay");
     svg.setAttribute("width", canvas.clientWidth); svg.setAttribute("height", canvas.clientHeight);
     const line = document.createElementNS(SVG_NS, "polyline");
-    line.setAttribute("fill", "rgba(135,81,251,0.12)"); line.setAttribute("stroke", "#8751fb"); line.setAttribute("stroke-width", "1.5"); line.setAttribute("stroke-dasharray", "5 4");
+    line.setAttribute("fill", "rgba(233,163,59,0.12)"); line.setAttribute("stroke", "#E9A33B"); line.setAttribute("stroke-width", "1.5"); line.setAttribute("stroke-dasharray", "5 4");
     svg.appendChild(line); canvas.appendChild(svg);
     lassoState = { rect: rect, scale: scale, pts: [], svg: svg, line: line, add: event.shiftKey, base: event.shiftKey ? selectionInOrder() : [] };
     lassoState.pts.push([(event.clientX - rect.left) / scale, (event.clientY - rect.top) / scale]);

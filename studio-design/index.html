@@ -43,8 +43,6 @@
                 <p class="sidebar-caption">CRIAR</p>
                 <button class="dashboard-nav" data-page="editor"><span>✦</span> Editor de logotipos</button>
                 <button class="dashboard-nav" data-page="home" data-scroll="featuresStudio"><span>⚙</span> Ferramentas e recursos</button>
-                <p class="sidebar-caption">INTELIGÊNCIA</p>
-                <button class="dashboard-nav" data-page="intelligence"><span class="si-nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></span> Studio Intelligence</button>
                 <p class="sidebar-caption">PREFERÊNCIAS</p>
                 <button class="dashboard-nav" data-page="settings"><span>⚙</span> Configurações</button>
                 <div class="sidebar-bottom">
@@ -57,23 +55,84 @@
 
             <main class="dashboard-content">
                 <section id="homePage" class="dashboard-page home-redesign">
-                    <div class="home-welcome">
-                        <div>
-                            <span class="eyebrow">SEU ESPAÇO CRIATIVO</span>
-                            <h2>O que vamos criar hoje?</h2>
-                            <p>Comece por um formato, retome um projeto ou escolha um modelo pronto.</p>
-                        </div>
-                        <div class="home-welcome-actions">
-                            <button id="homeCreateButton" class="primary-action">＋ Novo projeto</button>
-                            <button type="button" id="homeSearchButton" class="home-search-btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Buscar modelos e projetos</span></button>
-                        </div>
-                    </div>
+                    <section id="studioAi" class="si-home" aria-labelledby="siHomeTitle">
+                        <h2 id="siHomeTitle">O que você quer criar hoje?</h2>
 
-                    <div class="format-row" aria-label="Escolha um formato">
-                        <button class="format-tile format-social" data-create-preset="post" type="button"><span class="format-art"><i></i></span><span class="format-copy"><strong>Redes sociais</strong><small>Post · 1080 × 1080</small></span></button>
-                        <button class="format-tile format-logo" data-create-preset="square" type="button"><span class="format-art"><i></i></span><span class="format-copy"><strong>Logotipo</strong><small>Quadrado · identidade</small></span></button>
-                        <button class="format-tile format-banner" data-create-preset="banner" type="button"><span class="format-art"><i></i></span><span class="format-copy"><strong>Banner</strong><small>Horizontal · 1600 × 600</small></span></button>
-                        <button class="format-tile format-story" data-create-preset="story" type="button"><span class="format-art"><i></i></span><span class="format-copy"><strong>Story</strong><small>Vertical · 1080 × 1920</small></span></button>
+                        <div class="si-conversation">
+                            <div class="si-card-head"><h3>Conversa</h3><button type="button" class="settings-button" id="siNewChat">Nova conversa</button></div>
+                            <div class="si-messages" id="siMessages" role="log" aria-live="polite"></div>
+                        </div>
+
+                        <form class="si-command" id="siForm">
+                            <span class="si-command-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></span>
+                            <div class="si-command-field">
+                                <textarea id="siInput" rows="1" maxlength="4000" placeholder="O que você quer criar hoje?" aria-label="Descreva o que deseja criar" disabled></textarea>
+                            <div class="si-command-bar">
+                                <select id="siCreationKind" aria-label="Formato da criação" disabled>
+                                    <option value="auto">Detectar formato</option>
+                                    <option value="logo">Logo · 1024 × 1024</option>
+                                    <option value="banner">Banner · 1920 × 640</option>
+                                    <option value="post">Post · 1080 × 1080</option>
+                                    <option value="story">Story · 1080 × 1920</option>
+                                </select>
+                                <button type="submit" class="si-send" id="siSend" disabled><span aria-hidden="true">✦</span> Criar</button>
+                            </div>
+                            </div>
+                        </form>
+
+                        <div class="si-home-top">
+                            <p class="si-home-sub">Descreva seu design ou escolha uma opção abaixo.</p>
+                            <span class="si-pill" id="siModePill" data-state="idle">Sem conexão</span>
+                        </div>
+
+                        <div class="si-suggestions" aria-label="Sugestões de pedido">
+                            <button type="button" data-si-suggest="Crie um logo minimalista para a cafeteria Aurora">Logo para cafeteria</button>
+                            <button type="button" data-si-suggest="Crie um post de inauguração para uma pizzaria artesanal">Post de inauguração</button>
+                            <button type="button" data-si-suggest="Crie um banner de promoção para uma loja de roupas">Banner de promoção</button>
+                            <button type="button" data-si-suggest="Crie um story anunciando um evento de música">Story de evento</button>
+                        </div>
+
+                        <div class="si-offline" id="siOffline" hidden>
+                            <p><strong>O backend não está ativo.</strong> A Studio Intelligence roda em um servidor local, separado do editor. Para ligar:</p>
+                            <pre class="si-code">cd intelligence
+node server/index.js</pre>
+                            <p>Depois abra o Studio Design em <code>http://127.0.0.1:8787/</code>. Detalhes em <code>intelligence/README.md</code>.</p>
+                        </div>
+
+                        <p class="si-note" id="siPrivacyNote">As mensagens são processadas pelo provedor selecionado. Sua prancheta não é enviada.</p>
+
+                        <details class="si-details">
+                            <summary>Conexão e recursos do assistente</summary>
+                            <div class="si-details-grid">
+                                <div class="si-card" id="siStatusCard">
+                                    <div class="si-card-head"><h3>Conexão</h3><span class="si-pill" id="siConnPill" data-state="checking">Verificando…</span></div>
+                                    <dl class="si-facts" id="siFacts"></dl>
+                                    <div class="si-row" id="siProviderRow" hidden>
+                                        <label for="siProviderSelect">Provedor de IA</label>
+                                        <select id="siProviderSelect"></select>
+                                    </div>
+                                    <p class="si-note" id="siProviderNote" hidden></p>
+                                    <div class="si-actions">
+                                        <button type="button" class="settings-button" id="siRefresh">Atualizar</button>
+                                        <button type="button" class="settings-button" id="siTest" disabled>Testar provedor</button>
+                                    </div>
+                                    <p class="si-result" id="siTestResult" role="status" aria-live="polite"></p>
+                                </div>
+                                <div class="si-card">
+                                    <div class="si-card-head"><h3>Recursos do assistente</h3></div>
+                                    <ul class="si-roadmap" id="siRoadmap"></ul>
+                                    <p class="si-note si-export-note">Somente design. Exportação em SVG ou PNG; cada criação é independente da prancheta.</p>
+                                </div>
+                            </div>
+                        </details>
+                    </section>
+
+                    <div class="home-shortcuts" aria-label="Atalhos">
+                        <button type="button" class="home-shortcut" data-home-action="new"><svg class="hs-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span>Criar um design do zero</span><i aria-hidden="true">→</i></button>
+                        <button type="button" class="home-shortcut" data-home-action="models"><svg class="hs-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Usar um modelo</span><i aria-hidden="true">→</i></button>
+                        <button type="button" class="home-shortcut" data-home-action="image"><svg class="hs-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5 4.3 4.3 0 0 1 17 18"/><path d="M12 20v-7M9 15.5l3-3 3 3"/></svg><span>Importar imagem</span><i aria-hidden="true">→</i></button>
+                        <button type="button" class="home-shortcut" data-home-action="text"><svg class="hs-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7V5h12v2M12 5v14M9 19h6"/></svg><span>Adicionar texto</span><i aria-hidden="true">→</i></button>
+                        <button type="button" class="home-shortcut home-shortcut-ai" data-home-action="ai"><svg class="hs-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg><span>Gerar com IA</span><i aria-hidden="true">→</i></button>
                     </div>
 
                     <section class="home-block recent-block" aria-labelledby="recentTitle">
@@ -94,6 +153,27 @@
                         </div>
                         <button id="openEditorButton" class="primary-action">Abrir editor <span>→</span></button>
                     </div>
+
+                    <section class="home-block formats-block" aria-label="Começar por um formato">
+                    <div class="home-welcome">
+                        <div>
+                            <span class="eyebrow">SEU ESPAÇO CRIATIVO</span>
+                            <h3>Comece por um formato.</h3>
+                            <p>Escolha o tamanho e abra o editor.</p>
+                        </div>
+                        <div class="home-welcome-actions">
+                            <button id="homeCreateButton" class="primary-action">＋ Novo projeto</button>
+                            <button type="button" id="homeSearchButton" class="home-search-btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Buscar modelos e projetos</span></button>
+                        </div>
+                    </div>
+
+                    <div class="format-row" aria-label="Escolha um formato">
+                        <button class="format-tile format-social" data-create-preset="post" type="button"><span class="format-art"><i></i></span><span class="format-copy"><strong>Redes sociais</strong><small>Post · 1080 × 1080</small></span></button>
+                        <button class="format-tile format-logo" data-create-preset="square" type="button"><span class="format-art"><i></i></span><span class="format-copy"><strong>Logotipo</strong><small>Quadrado · identidade</small></span></button>
+                        <button class="format-tile format-banner" data-create-preset="banner" type="button"><span class="format-art"><i></i></span><span class="format-copy"><strong>Banner</strong><small>Horizontal · 1600 × 600</small></span></button>
+                        <button class="format-tile format-story" data-create-preset="story" type="button"><span class="format-art"><i></i></span><span class="format-copy"><strong>Story</strong><small>Vertical · 1080 × 1920</small></span></button>
+                    </div>
+                    </section>
 
                     <div class="home-section inspiration-section">
                         <div class="section-heading home-section-heading">
@@ -247,65 +327,6 @@
                         <div class="setting-row"><span><strong>Studio Design</strong><small>Editor gráfico que roda no navegador, com foco em privacidade.</small></span><span class="settings-value" id="settingsVersion"></span></div>
                     </div>
                 </section>
-                <section id="intelligencePage" class="dashboard-page si-page" hidden>
-                    <div class="page-heading">
-                        <span class="eyebrow">STUDIO INTELLIGENCE</span>
-                        <h2>Assistente de design</h2>
-                        <p>Seu espaço de criação com IA, dedicado exclusivamente a design. Crie logos, banners, posts e stories e baixe suas artes em SVG ou PNG.</p>
-                    </div>
-                    <div class="si-grid">
-                        <div class="si-col">
-                            <div class="si-card" id="siStatusCard">
-                                <div class="si-card-head"><h3>Conexão</h3><span class="si-pill" id="siConnPill" data-state="checking">Verificando…</span></div>
-                                <dl class="si-facts" id="siFacts"></dl>
-                                <div class="si-offline" id="siOffline" hidden>
-                                    <p><strong>O backend não está ativo.</strong> A Studio Intelligence roda em um servidor local, separado do editor. Para ligar:</p>
-                                    <pre class="si-code">cd intelligence
-node server/index.js</pre>
-                                    <p>Depois abra o Studio Design em <code>http://127.0.0.1:8787/</code>. Detalhes em <code>intelligence/README.md</code>.</p>
-                                </div>
-                                <div class="si-row" id="siProviderRow" hidden>
-                                    <label for="siProviderSelect">Provedor de IA</label>
-                                    <select id="siProviderSelect"></select>
-                                </div>
-                                <p class="si-note" id="siProviderNote" hidden></p>
-                                <div class="si-actions">
-                                    <button type="button" class="settings-button" id="siRefresh">Atualizar</button>
-                                    <button type="button" class="settings-button" id="siTest" disabled>Testar provedor</button>
-                                </div>
-                                <p class="si-result" id="siTestResult" role="status" aria-live="polite"></p>
-                            </div>
-                            <div class="si-card">
-                                <div class="si-card-head"><h3>Recursos do assistente</h3></div>
-                                <ul class="si-roadmap" id="siRoadmap"></ul>
-                            </div>
-                        </div>
-                        <div class="si-col">
-                            <div class="si-card si-chat">
-                                <div class="si-card-head"><h3>Vamos criar?</h3><button type="button" class="settings-button" id="siNewChat">Nova conversa</button></div>
-                                <div class="si-badge-row"><span class="si-pill" id="siModePill" data-state="idle">Sem conexão</span></div>
-                                <p class="si-scope">Somente design · identidade visual, cores, tipografia e composição. Pedidos sobre outros assuntos serão recusados.</p>
-                                <div class="si-row si-creation-row">
-                                    <label for="siCreationKind">O que você quer criar?</label>
-                                    <select id="siCreationKind" disabled>
-                                        <option value="auto">Conversa / detectar pelo pedido</option>
-                                        <option value="logo">Logo · 1024 × 1024</option>
-                                        <option value="banner">Banner · 1920 × 640</option>
-                                        <option value="post">Post · 1080 × 1080</option>
-                                        <option value="story">Story · 1080 × 1920</option>
-                                    </select>
-                                </div>
-                                <div class="si-messages" id="siMessages" role="log" aria-live="polite"><p class="si-empty">Exemplo: “Crie um logo minimalista para a cafeteria Aurora, em verde e creme.”</p></div>
-                                <form class="si-compose" id="siForm">
-                                    <textarea id="siInput" rows="2" maxlength="4000" placeholder="Descreva a marca, os textos, as cores e o estilo da sua peça…" aria-label="Pedido de design" disabled></textarea>
-                                    <button type="submit" class="si-send" id="siSend" disabled>Enviar</button>
-                                </form>
-                                <p class="si-note si-export-note">Artes vetoriais com exportação em SVG ou PNG. Cada criação é independente da prancheta; os arquivos podem ser importados no editor.</p>
-                                <p class="si-note" id="siPrivacyNote">As mensagens são processadas pelo provedor selecionado. Sua prancheta não é enviada.</p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
             </main>
         </div>
         <nav class="bottom-nav" id="bottomNav" aria-label="Navegação rápida">
@@ -313,7 +334,6 @@ node server/index.js</pre>
             <button type="button" class="bottom-nav-item" data-bottom="models"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="6" rx="1.5"/><rect x="13.5" y="14" width="7" height="6" rx="1.5"/></svg><span>Modelos</span></button>
             <button type="button" class="bottom-nav-item bottom-nav-create" data-bottom="create" aria-label="Novo projeto"><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></b><span>Criar</span></button>
             <button type="button" class="bottom-nav-item" data-bottom="projects"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7a2 2 0 0 1 2-2H10l2 2.5h6.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg><span>Projetos</span></button>
-            <button type="button" class="bottom-nav-item" data-bottom="intelligence"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg><span>IA</span></button>
             <button type="button" class="bottom-nav-item" data-bottom="settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>Ajustes</span></button>
         </nav>
     </section>
