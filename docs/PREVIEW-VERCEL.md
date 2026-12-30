@@ -19,3 +19,6 @@ O job confere apenas o *nome* `GEMINI_API_KEY` no ambiente Preview e consulta `/
 - Variáveis do repositório `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `VERCEL_OIDC_POLICY_ID`.
 - A política OIDC da Vercel precisa aceitar execuções de *pull_request* deste repositório (não só `main`).
 - Se o projeto tiver Deployment Protection, abra o Preview logado na Vercel.
+
+## Branch de testes
+A branch `deploy/30-2-teste` está ligada ao projeto de testes `studio-design-30-2-teste`: cada push gera um Preview pela integração Git, sem passar pelo fluxo de produção.

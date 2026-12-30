@@ -18,6 +18,7 @@
 - **Provedor intercambiável**: contrato único `{id,label,kind,describe,chat,check}`. Trocar de modelo/provedor = trocar uma variável ou o seletor da página. Para adicionar um (ex.: Anthropic) basta um arquivo em `providers/` e uma linha em `providers/index.js`.
 - **Padrão simulado**: nada real é chamado sem a pessoa configurar e escolher.
 - **Frontend isolado**: a página só chama `/api/v1`; todo texto vindo da API entra por `textContent` (sem HTML injetado).
+> Desatualizado em parte: a geração de imagem (FLUX) e a abertura da arte no editor já existem.
 - **Preparado, não implementado**: `modules/future.js` declara o estado real de RAG, visão, geração de imagem e integração com o editor (todos `available:false`). Pontos de extensão previstos: rota `/api/v1/analyze` (visão), `modules/rag` (índice local), e um adaptador do editor que exporte a prancheta (PNG/SVG) para o backend.
 
 ## API v1

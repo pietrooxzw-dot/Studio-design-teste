@@ -103,7 +103,7 @@
             $("siOffline").querySelector("p:last-child").textContent = "Você abriu o arquivo direto do disco (file://). Por segurança, a IA só funciona quando o Studio Design é aberto pelo servidor local: http://127.0.0.1:8787/";
         }
         if (!online && !isLocal && !isFile) {
-            $("siOffline").textContent = "O assistente está indisponível no momento. Tente atualizar em instantes.";
+            $("siOffline").textContent = navigator.onLine === false ? "Você está sem internet. O editor continua funcionando; a Studio Intelligence volta quando a conexão voltar." : "O assistente está indisponível no momento. Tente atualizar em instantes.";
         }
         $("siTest").disabled = !ready;
         $("siInput").disabled = !ready || state.busy; $("siSend").disabled = !ready || state.busy;
@@ -120,7 +120,7 @@
         else if (state.status.simulated) setPill($("siModePill"), "sim", "Modo simulado · sem IA real");
         else setPill($("siModePill"), "real", "IA real · " + state.status.active.label);
         $("siPrivacyNote").textContent = (online && state.status.active.id === "gemini"
-            ? "As mensagens são enviadas ao Google. No plano gratuito, o conteúdo pode ser usado para melhorar os produtos do Google. Sua prancheta não é enviada."
+            ? "As mensagens são enviadas ao Google. No plano gratuito, o conteúdo pode ser usado para melhorar os produtos do Google e lido por revisores humanos: não envie dados pessoais. Sua prancheta não é enviada."
             : "As mensagens são processadas pelo provedor selecionado. Sua prancheta não é enviada.")
             + (online && state.status.imageGeneration ? " Quando uma peça usa imagem, a descrição dela é enviada à Cloudflare." : "");
         renderFacts(); renderProviders(); renderRoadmap();

@@ -1,3 +1,6 @@
 # E2E SIMULADO (Chromium)
 Sobe o handler cloud REAL + provedor Gemini REAL do projeto, mas o **Google é falso** (fetch interceptado no servidor).
-NÃO prova que o Gemini real funciona. Uso: `node server.cjs &` (porta 8791; ajuste o caminho R no topo) e `node t.js` / `node t2.js` (requer Playwright).
+NÃO prova que o Gemini real funciona. Uso (requer Playwright): `node server.cjs &` (porta 8791) e depois `node t.js`, `t2.js`, `t3.js`, `t4.js`, `t5.js`, `t7.js`, `t8.js`. `t6.js` sobe o próprio servidor com o build.
+
+- **Com IA simulada** (Google e Cloudflare falsos): t, t2, t3, t8.
+- **Editor real no Chromium, sem IA**: t5 (salvamento, recuperação, backup), t6 (offline e atualização), t7 (celular **emulado**, não é aparelho físico).

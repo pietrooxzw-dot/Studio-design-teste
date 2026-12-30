@@ -26,9 +26,9 @@ O servidor executa `design-service.js` em ambos os ambientes: bloqueia tentativa
 | Post | 1080 × 1080 |
 | Story | 1080 × 1920 |
 
-O Gemini produz uma cena JSON de até 60 primitivas. `design-art.js` valida e monta um SVG independente, sem scripts, eventos, HTML, fontes externas ou imagens remotas. O chat exibe uma prévia e oferece download em SVG e PNG; a conversão PNG usa canvas no navegador. Logos podem ter fundo transparente. A criação não modifica a prancheta. É geração de composição vetorial, sem fotografia e sem API adicional de imagens.
+O Gemini produz uma cena JSON de até 60 primitivas. `design-art.js` valida e monta um SVG independente, sem scripts, eventos, HTML, fontes externas ou imagens remotas. O chat exibe uma prévia e oferece download em SVG e PNG; a conversão PNG usa canvas no navegador. Logos podem ter fundo transparente. A criação não modifica a prancheta. A composição é vetorial; uma imagem gerada é opcional (veja FLUX, abaixo).
 
-Uma solicitação aceita usa duas chamadas ao modelo: classificação (até 256 tokens), seguida de orientação (até 1500 tokens) ou criação (até 6000 tokens). O contador diário local registra cada chamada remota, incluindo a classificação. As funções online têm até 60 segundos, com timeout de até 25 segundos por chamada. Ollama e APIs compatíveis precisam seguir o contrato JSON; respostas fora desse contrato são recusadas.
+Uma solicitação aceita usa duas chamadas ao modelo: classificação (até 1024 tokens), seguida de orientação (até 4096) ou criação (até 16000, contando o raciocínio do modelo). O contador diário local registra cada chamada remota, incluindo a classificação. As funções online têm até 60 segundos, com timeout de até 25 segundos por chamada. Ollama e APIs compatíveis precisam seguir o contrato JSON; respostas fora desse contrato são recusadas.
 
 O plano gratuito tem cotas do Google e pode usar o conteúdo para melhorar produtos. O limitador da função é por instância, sem contador global persistente. Veja [preços e condições](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite).
 
@@ -42,7 +42,7 @@ Para usar o mesmo provedor localmente, configure `SI_PROVIDER=gemini`, `GEMINI_A
 - Página **Studio Intelligence** no menu do Studio Design (arquivos `studio-intelligence.js/.css`, fora do `script.js` do editor).
 
 ## O que NÃO existe ainda (não finja que existe)
-Análise visual da prancheta, fotografia gerada, Studio Tips, RAG e edição automática do projeto pela IA. As ideias de design e as artes vetoriais em SVG/PNG já estão disponíveis com um provedor real.
+Análise visual da prancheta, Studio Tips, RAG e edição automática do projeto pela IA. As ideias de design e as artes vetoriais em SVG/PNG já estão disponíveis com um provedor real.
 
 ## Como rodar (3 comandos)
 ```bash
