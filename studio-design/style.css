@@ -2661,6 +2661,7 @@ body.mob-ed #mobBar button.active, body.mob-ed #mobBar button[aria-selected="tru
 .safety-row button { flex: none; min-height: 44px; }
 .projects-toolbar { flex-wrap: wrap; }
 .project-card-actions { flex-wrap: wrap; }
+#allProjects .project-card-actions button { flex: 1 1 30%; min-height: 36px; white-space: nowrap; }
 
 /* Etapa 1 — aviso de versão nova */
 .update-bar { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 20001; display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 24px); padding: 8px 8px 8px 14px; background: #17191D; border: 1px solid #C98624; border-radius: 12px; color: #F2E8D8; font-size: 13px; box-shadow: 0 8px 24px #000a; }

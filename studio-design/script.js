@@ -2773,7 +2773,7 @@ function createSVG() {
             const spacing = parseFloat(shape.dataset.letterSpacing || 0);
             const align = shape.dataset.textAlign || "center";
             const anchor = align === "left" ? "start" : align === "right" ? "end" : "middle";
-            const textAttributes = `text-anchor="${anchor}" dominant-baseline="central" xml:space="preserve" fill="${color}" font-family="${family}" font-size="${size}" font-weight="${weight}" font-style="${italic}" letter-spacing="${spacing}"${textExtraSVGAttrs(shape)}`;
+            const textAttributes = `text-anchor="${anchor}" dominant-baseline="central" xml:space="preserve" fill="${color}" font-family="${family}" font-size="${size}" font-weight="${escapeXML(weight)}" font-style="${italic}" letter-spacing="${spacing}"${textExtraSVGAttrs(shape)}`;
             const lines = textLayouts.get(shape) || [];
 
             if (shape.dataset.textMode && parseTextGeom(shape)) {
@@ -4173,6 +4173,7 @@ async function createNewStudioProject() {
     });
     if (!confirmed) return false;
 
+    if (window.StudioSafety) window.StudioSafety.capture(); // guarda o que está na tela antes de limpar
     setCurrentProject(null); // projeto novo: sem vínculo com a biblioteca (e sem reabrir o anterior ao recarregar)
     resetPagesAndFolders();
 
@@ -12254,11 +12255,11 @@ function saveStudioSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.st
         let local = 0, count = 0;
         try {
             for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf("studioDesign") === 0) local += k.length + (localStorage.getItem(k) || "").length; }
-            count = (JSON.parse(localStorage.getItem(PROJECTS_KEY) || "[]") || []).length;
+            count = getSavedProjects().length; // os projetos ficam no IndexedDB
         } catch (e) { /* ignora */ }
         let extra = "";
         try { if (navigator.storage && navigator.storage.estimate) { const est = await navigator.storage.estimate(); if (est.usage) extra = " · espaço usado pelo navegador para este site: " + formatBytes(est.usage); } } catch (e) { /* sem estimativa */ }
-        el.textContent = count + " projeto(s) na lista local · preferências e índices: " + formatBytes(local * 2) + extra;
+        el.textContent = count + " projeto(s) salvos · preferências e índices: " + formatBytes(local * 2) + extra;
     }
     window.refreshSettingsStorageInfo = updateStorageInfo;
 

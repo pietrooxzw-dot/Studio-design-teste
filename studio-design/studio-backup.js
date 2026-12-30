@@ -8,6 +8,8 @@
     var SHAPE_TYPES = ["arrow", "circle", "hexagon", "image", "line", "path", "rectangle", "square", "star", "text"];
     var DATA_IMAGE = /^data:image\/(png|jpeg|jpg|gif|webp|bmp|avif|svg\+xml)(;[a-z0-9=.+-]+)*[;,]/i;
     var FREE_TEXT = { text: 1, name: 1, logoText: 1 };
+    // Campos em que o editor guarda JSON: são validados por dentro. Nos demais, aspas não são aceitas.
+    var JSON_FIELDS = { gradient: 1, shadow: 1, path: 1, mask: 1, maskSource: 1, crop: 1, imgAdjust: 1, fade: 1, textGeom: 1 };
 
     function fail(message) { var e = new Error(message); e.backup = true; throw e; }
     function isObject(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
@@ -23,13 +25,14 @@
                 if (DATA_IMAGE.test(value) && !/[<>"]/.test(value)) return;
                 fail("endereço de imagem não permitido");
             }
+            if (JSON_FIELDS[key] && value) {
+                var parsed = null;
+                try { parsed = JSON.parse(value); } catch (e) { /* não é JSON: vale a regra estrita abaixo */ }
+                if (parsed !== null && typeof parsed === "object") { checkValue(key, parsed, depth + 1); return; }
+            }
             if (/[<>]/.test(value)) fail("conteúdo não permitido no campo " + key);
             if (key === "font" || key === "fontFamily") return;
-            if (value.indexOf('"') !== -1) {
-                var parsed;
-                try { parsed = JSON.parse(value); } catch (e) { fail("conteúdo não permitido no campo " + key); }
-                checkValue(key, parsed, depth + 1);
-            }
+            if (value.indexOf('"') !== -1) fail("conteúdo não permitido no campo " + key);
         } else if (Array.isArray(value)) {
             value.forEach(function (item) { checkValue(key, item, depth + 1); });
         } else if (isObject(value)) {

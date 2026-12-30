@@ -16,6 +16,7 @@
         now.addEventListener("click", async function () {
             now.disabled = true;
             try { if (window.StudioSafety) await window.StudioSafety.capture(); } catch (e) { console.error(e); }
+            if (worker.state !== "installed") { location.reload(); return; } // outra aba já ativou
             reloading = true;
             worker.postMessage("atualizar");
         });

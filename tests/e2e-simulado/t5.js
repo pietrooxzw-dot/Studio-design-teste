@@ -68,5 +68,21 @@ ok(await p.evaluate(()=>JSON.stringify(getSavedProjects()))===before,'arquivos i
 [d]=[null];const [chooser]=await Promise.all([p.waitForEvent('filechooser'),p.evaluate(()=>{StudioSafety.chooseBackup()})]);
 await chooser.setFiles({name:'x.json',mimeType:'application/json',buffer:Buffer.from('lixo')});await p.waitForSelector('.studio-dialog');
 ok(/Nada foi alterado/.test(await p.locator('.studio-dialog').innerText()),'aviso claro ao usuário');
+// casos apontados na revisão
+await p.locator('.studio-dialog-confirm').click().catch(()=>{});await p.evaluate(()=>showDashboardPage('projects'));await p.waitForTimeout(500);
+await p.evaluate(()=>openStudioEditor());await rect(p,'#abcdef');
+await p.evaluate(()=>showDashboardPage('projects'));await p.click('#projectsCreateButton');await dialog(p).click();await p.waitForTimeout(500);
+ok((await snaps(p)).some(s=>s.state.includes('#abcdef')),'"Novo projeto" guarda a última edição');
+const tpl=await p.evaluate(async()=>{const bad=[];for(const t of LIBRARY_TEMPLATES){applyLibraryTemplate(t);try{StudioBackup.parseBackup(JSON.stringify(StudioBackup.buildBackup([{name:t.title,state:JSON.parse(serializeState())}],k=>imageRegistry.get(k))));}catch(e){bad.push(t.id+': '+e.message)}}return {n:LIBRARY_TEMPLATES.length,bad}});
+ok(tpl.n>0&&tpl.bad.length===0,'todos os '+tpl.n+' modelos passam no exame do backup',tpl.bad.slice(0,5));
 ok(errs.length===0,'sem erros JS',errs);
+// renomear em outra aba não apaga a recuperação; recuperar e fechar na hora não perde a oferta
+const A=await open();await A.locator('.studio-dialog-cancel').click().catch(()=>{});await A.evaluate(()=>StudioSafety.ready);
+await A.evaluate(()=>{openStudioEditor()});await rect(A,'#111111');await A.click('#saveProject');await A.locator('.studio-dialog input').fill('Aba');await dialog(A).click();await A.waitForTimeout(800);
+await rect(A,'#222222');await A.evaluate(()=>StudioSafety.capture());
+const Bp=await open();await Bp.evaluate(async()=>{const s=getSavedProjects().find(x=>x.name==='Aba');await Store.save(Object.assign({},s,{name:'Aba 2'}),{keepPosition:true});});
+await A.close();await Bp.close();
+let C=await open();ok(await dialog(C).count()===1,'renomear em outra aba não cancela a recuperação');
+await dialog(C).click();await C.waitForTimeout(600);await C.close();
+C=await open();ok(await dialog(C).count()===1,'fechar logo após recuperar ainda oferece de novo');
 await b.close();console.log(pass,'pass',fail,'fail');process.exit(fail?1:0);})();

@@ -91,6 +91,7 @@
         var keys = await request(imageStore.getAllKeys());
         keys.forEach(function (key) { if (!used.has(key)) imageStore.delete(key); });
     }
+    // Falha aqui nunca pode virar "erro ao salvar o projeto": o aviso sai pela fila.
     function updateWhere(test, change) {
         return enqueue(function () {
             if (!db) {
@@ -107,7 +108,7 @@
                 });
                 if (removed) await collectGarbage(remaining, imageStore);
             });
-        });
+        }).catch(function () { return null; });
     }
 
     // ---------- salvamento automático ----------
@@ -163,8 +164,10 @@
             } catch (error) { console.error("Não foi possível guardar a versão anterior:", error); }
         }
         var result = await baseSave.apply(this, arguments);
-        await updateWhere(function (s) { return s.docKey === project.id && s.pending; }, function (s) { s.pending = false; });
-        delete lastWritten[project.id];
+        if (!(options && options.keepPosition)) { // renomear não salva o que está em edição
+            await settle(project.id); // só desta aba: a recuperação de outra aba continua valendo
+            delete lastWritten[project.id];
+        }
         return result;
     };
     var baseRemove = Store.remove;
@@ -178,8 +181,6 @@
     Store.prepareToOpen = async function () { capture(); return basePrepare.apply(this, arguments); };
     var baseApplyTemplate = applyLibraryTemplate;
     applyLibraryTemplate = function () { capture(); return baseApplyTemplate.apply(this, arguments); };
-    var baseCreate = createNewStudioProject;
-    createNewStudioProject = function () { capture(); return baseCreate.apply(this, arguments); };
 
     // ---------- abrir uma cópia de segurança ----------
     async function loadImages(snapshot) {
@@ -204,7 +205,13 @@
         resetHistory();
         savedSnapshot = null;
         openStudioEditor();
-        await updateWhere(function (s) { return s.vid === snapshot.vid; }, function (s) { s.pending = false; });
+        var handled = true;
+        if (!asCopy) { // a cópia antiga só deixa de ser oferecida depois que a nova estiver gravada
+            studioSafetyApi.starting = false;
+            await capture();
+            handled = lastWritten[docKey()] !== undefined;
+        }
+        if (handled) await updateWhere(function (s) { return s.vid === snapshot.vid; }, function (s) { s.pending = false; });
         showNotification(link ? "Trabalho recuperado. Use Salvar para atualizar o projeto." : "Aberto como cópia: o projeto salvo não foi alterado. Use Salvar para guardar.", 7000);
     }
 
@@ -291,12 +298,14 @@
             try {
                 if (Store.backend === "idb") await idbLoadImagesFor(projects[i].state);
                 var copy = Object.assign({}, projects[i], { state: tokenizeState(cloneJSON(projects[i].state)) });
-                B.buildBackup([copy], function (k) { return imageRegistry.get(k); });
+                // O mesmo exame da restauração: nunca entregar um arquivo que depois seria recusado.
+                B.parseBackup(JSON.stringify(B.buildBackup([copy], function (k) { return imageRegistry.get(k); })));
                 good.push(copy);
             } catch (e) { bad.push(projects[i].name); }
         }
-        if (!good.length) { showNotification(bad.length ? "Não foi possível montar o backup: faltam imagens." : "Não há projetos salvos para exportar."); return null; }
+        if (!good.length) { showNotification(bad.length ? "Não foi possível montar o backup de: " + bad.join(", ") + "." : "Não há projetos salvos para exportar."); return null; }
         var text = JSON.stringify(B.buildBackup(good, function (k) { return imageRegistry.get(k); }));
+        if (text.length > B.LIMITS.fileChars) { showNotification("Backup grande demais para ser restaurado. Exporte os projetos um a um em Meus projetos.", 9000); return null; }
         download(fileName(label), text);
         showNotification("Backup gerado com " + good.length + " projeto(s)." + (bad.length ? " Ficaram de fora: " + bad.join(", ") + "." : ""), bad.length ? 9000 : 4000);
         return text;

@@ -1,5 +1,6 @@
 'use strict';
 // Servidor HTTP da Studio Intelligence (somente módulos nativos do Node). API em /api/v1.
+const crypto = require('node:crypto');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -19,8 +20,27 @@ const STATIC = {
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/script.js': ['script.js', 'text/javascript; charset=utf-8'],
   '/studio-intelligence.css': ['studio-intelligence.css', 'text/css; charset=utf-8'],
-  '/studio-intelligence.js': ['studio-intelligence.js', 'text/javascript; charset=utf-8']
+  '/studio-intelligence.js': ['studio-intelligence.js', 'text/javascript; charset=utf-8'],
+  '/studio-backup.js': ['studio-backup.js', 'text/javascript; charset=utf-8'],
+  '/reliability.js': ['reliability.js', 'text/javascript; charset=utf-8'],
+  '/pwa.js': ['pwa.js', 'text/javascript; charset=utf-8'],
+  '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
+  '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json; charset=utf-8'],
+  '/icons/icon-192.png': ['icons/icon-192.png', 'image/png'],
+  '/icons/icon-512.png': ['icons/icon-512.png', 'image/png'],
+  '/icons/icon-maskable-512.png': ['icons/icon-maskable-512.png', 'image/png'],
+  '/icons/apple-touch-icon.png': ['icons/apple-touch-icon.png', 'image/png']
 };
+
+// Sem build, a versão do cache offline é calculada na hora: arquivo mudou, cache novo.
+function serviceWorker(root) {
+  const hash = crypto.createHash('sha256');
+  for (const [name] of Object.values(STATIC)) {
+    const file = path.join(root, name);
+    if (fs.existsSync(file)) hash.update(name).update(fs.readFileSync(file));
+  }
+  return fs.readFileSync(path.join(root, 'sw.js'), 'utf8').replace('__BUILD_ID__', hash.digest('hex').slice(0, 12));
+}
 
 function createApp(cfg) {
   const store = createStore(cfg.dataDir);
@@ -144,7 +164,7 @@ function createApp(cfg) {
       const f = path.join(cfg.appRoot, STATIC[url.pathname][0]);
       if (!fs.existsSync(f)) return send(res, 404, { error: { code: 'not_found', message: 'Arquivo não encontrado.' } });
       res.writeHead(200, { 'content-type': STATIC[url.pathname][1], 'x-content-type-options': 'nosniff', 'cache-control': 'no-cache' });
-      return res.end(fs.readFileSync(f));
+      return res.end(url.pathname === '/sw.js' ? serviceWorker(cfg.appRoot) : fs.readFileSync(f));
     }
     if (!url.pathname.startsWith('/api/v1/')) return send(res, 404, { error: { code: 'not_found', message: 'Rota não encontrada.' } });
 
