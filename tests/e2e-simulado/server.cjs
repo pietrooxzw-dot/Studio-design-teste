@@ -23,5 +23,5 @@ http.createServer((q,s)=>{
   if(q.url.startsWith('/__mode/')){mode.v=q.url.slice(8);return s.end('ok');}
   if(q.url.startsWith('/api/v1/')){const u=new URL(q.url,'http://x');q.url='/api/intelligence?route='+u.pathname.slice(8);return h(q,s);}
   let f=path.join(R,'studio-design',q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);
-  fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end();}const t={'.html':'text/html','.js':'text/javascript','.css':'text/css'}[path.extname(f)]||'application/octet-stream';s.writeHead(200,{'content-type':t});s.end(d);});
+  fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end();}const t={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'}[path.extname(f)]||'application/octet-stream';s.writeHead(200,{'content-type':t});s.end(d);});
 }).listen(8791,'127.0.0.1',()=>console.log('up'));

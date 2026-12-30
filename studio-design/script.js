@@ -4036,6 +4036,7 @@ async function renderDashboardProjects(containerId, limit) {
     visible.forEach(function(project) {
         const card = document.createElement("article");
         card.className = "project-card";
+        card.dataset.projectId = project.id;
 
         const preview = document.createElement("div");
         preview.className = "project-preview";
@@ -12274,6 +12275,7 @@ function saveStudioSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.st
             keys.forEach(function(k) { localStorage.removeItem(k); });
         } catch (e) { /* segue para o banco */ }
         studioSettings.warnExit = false;
+        if (window.StudioSafety) await window.StudioSafety.destroy();
         await new Promise(function(resolve) {
             try {
                 const req = indexedDB.deleteDatabase(IDB_NAME);
@@ -12616,7 +12618,7 @@ function saveStudioSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.st
 
     // 5) Barra de menus (cada item aciona um recurso que já existe).
     const MENUS = [
-        ["Arquivo", [["Salvar projeto", "", function() { click("saveProject"); }], ["Exportar…", "", function() { click("exportOpen"); }], ["Exportar PNG", "", function() { click("exportPNG"); }], ["Exportar SVG", "", function() { click("exportSVG"); }], ["Importar SVG…", "", function() { click("importSVG"); }], ["-"], ["Voltar ao início", "", function() { click("backHomeButton"); }]]],
+        ["Arquivo", [["Salvar projeto", "", function() { click("saveProject"); }], ["Exportar…", "", function() { click("exportOpen"); }], ["Exportar PNG", "", function() { click("exportPNG"); }], ["Exportar SVG", "", function() { click("exportSVG"); }], ["Importar SVG…", "", function() { click("importSVG"); }], ["-"], ["Backup deste projeto", "", function() { if (window.StudioSafety) window.StudioSafety.exportCurrent(); }], ["Versões automáticas…", "", function() { if (window.StudioSafety) window.StudioSafety.showVersions(null); }], ["-"], ["Voltar ao início", "", function() { click("backHomeButton"); }]]],
         ["Editar", [["Desfazer", "Ctrl+Z", function() { click("undoButton"); }], ["Refazer", "Ctrl+Y", function() { click("redoButton"); }], ["-"], ["Selecionar tudo", "Ctrl+A", function() { selectAllShapes(); }], ["Duplicar seleção", "Ctrl+D", function() { duplicateSelectedShape(); }], ["Excluir seleção", "Del", function() { click("deleteShape"); }]]],
         ["Exibir", [["Ajustar à tela", "Shift+0", function() { click("zoomFit"); }], ["Aumentar zoom", "", function() { const b = document.querySelector('[data-editor-tool="zoom-in"]'); if (b) b.click(); }], ["Diminuir zoom", "", function() { const b = document.querySelector('[data-editor-tool="zoom-out"]'); if (b) b.click(); }], ["-"], ["Réguas", "", function() { click("toggleRulers"); }, function() { return $("toggleRulers").getAttribute("aria-pressed") === "true"; }], ["Grade", "", function() { $("showGrid").click(); }, function() { return $("showGrid").checked; }], ["Encaixar na grade", "", function() { $("snapToGrid").click(); }, function() { return $("snapToGrid").checked; }], ["Limpar guias", "", function() { click("clearGuides"); }]]],
         ["Ajuda", [["Atalhos do teclado", "?", function() { click("showShortcuts"); }], ["Alternar modo Iniciante/Avançado", "", function() { click("uiLevel"); }]]]
@@ -12757,7 +12759,7 @@ function saveStudioSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.st
         drawSheet.appendChild(b);
     });
     const MENU = [
-        ["Exportar…", "exportOpen"], ["Exportar PNG", "exportPNG"], ["Exportar SVG", "exportSVG"], ["Importar SVG", "importSVG"],
+        ["Exportar…", "exportOpen"], ["Exportar PNG", "exportPNG"], ["Exportar SVG", "exportSVG"], ["Importar SVG", "importSVG"], ["Backup do projeto", "safetyBackup"], ["Versões automáticas", "safetyVersions"],
         ["Grade", "showGrid", true], ["Encaixar na grade", "snapToGrid", true], ["Modo simples/avançado", "uiLevel"], ["Limpar guias", "clearGuides"], ["Início", "backHomeButton"]
     ];
     MENU.forEach(function(m) {

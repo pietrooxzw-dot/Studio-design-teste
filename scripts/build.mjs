@@ -1,4 +1,5 @@
-import { copyFile, mkdir, rm, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { copyFile, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -11,6 +12,15 @@ export const publicFiles = Object.freeze([
   'script.js',
   'studio-intelligence.css',
   'studio-intelligence.js',
+  'studio-backup.js',
+  'reliability.js',
+  'pwa.js',
+  'sw.js',
+  'manifest.webmanifest',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
+  'icons/apple-touch-icon.png',
 ]);
 
 export async function buildStatic({
@@ -25,9 +35,15 @@ export async function buildStatic({
 
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(outputDir, { recursive: true });
+  const hash = createHash('sha256');
   for (const file of publicFiles) {
+    await mkdir(dirname(join(outputDir, file)), { recursive: true });
     await copyFile(join(sourceDir, file), join(outputDir, file));
+    hash.update(file).update(await readFile(join(sourceDir, file)));
   }
+  // Versão do cache offline: muda sempre que algum arquivo público mudar.
+  const worker = join(outputDir, 'sw.js');
+  await writeFile(worker, (await readFile(worker, 'utf8')).replace('__BUILD_ID__', hash.digest('hex').slice(0, 12)));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

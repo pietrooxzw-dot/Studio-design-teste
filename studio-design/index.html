@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B0C0E">
+    <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <title>Studio Design</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="studio-intelligence.css">
@@ -268,7 +272,9 @@ node server/index.js</pre>
                     </div>
                     <div class="projects-toolbar">
                         <span id="projectCount">0 projetos</span>
-                        <button id="projectsCreateButton" class="primary-action">＋ Novo projeto</button>
+                        <button type="button" id="backupAll" class="settings-button">Backup de tudo</button>
+                            <button type="button" id="backupRestore" class="settings-button">Restaurar backup</button>
+                            <button id="projectsCreateButton" class="primary-action">＋ Novo projeto</button>
                     </div>
                     <div class="projects-controls">
                         <label class="projects-search-wrap" for="projectsSearch">
@@ -320,6 +326,14 @@ node server/index.js</pre>
                         <p class="settings-note">Seus projetos, imagens e preferências ficam guardados somente neste navegador. O editor funciona offline. Ao usar o assistente de IA, as mensagens do chat são enviadas ao provedor selecionado.</p>
                         <div class="setting-row"><span><strong>Dados guardados</strong><small id="settingsStorageInfo">Calculando…</small></span></div>
                         <div class="setting-row"><span><strong>Apagar todos os dados locais</strong><small>Remove projetos, preferências e paletas deste navegador. Não pode ser desfeito.</small></span><button type="button" id="setClearData" class="settings-button danger">Apagar tudo…</button></div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Backup e recuperação</h3>
+                        <p class="settings-note">O salvamento automático guarda cópias de segurança neste navegador. Elas não substituem o botão Salvar nem um backup em arquivo.</p>
+                        <div class="setting-row"><span><strong>Backup de todos os projetos</strong><small>Baixa um arquivo com os projetos salvos e suas imagens.</small></span><button type="button" id="settingsBackupAll" class="settings-button">Exportar backup</button></div>
+                        <div class="setting-row"><span><strong>Restaurar um backup</strong><small>Adiciona os projetos do arquivo sem substituir os atuais.</small></span><button type="button" id="settingsBackupRestore" class="settings-button">Restaurar…</button></div>
+                        <div class="setting-row"><span><strong>Versões automáticas</strong><small>Abre uma versão anterior como cópia.</small></span><button type="button" id="settingsVersions" class="settings-button">Ver versões</button></div>
                     </div>
 
                     <div class="settings-group">
@@ -548,6 +562,8 @@ node server/index.js</pre>
             <div class="export-actions">
                 <button id="exportPNG">Exportar PNG</button>
                 <button id="exportSVG">Exportar SVG</button>
+                <button type="button" id="safetyBackup" hidden>Backup deste projeto</button>
+                <button type="button" id="safetyVersions" hidden>Versões automáticas</button>
                 <button id="exportOpen" title="PNG, JPEG, SVG ou PDF; escala; só selecionados; todas as pranchetas">Exportar…</button>
                 <button id="importSVG" title="Abre um arquivo SVG como formas editáveis">Importar SVG</button>
                 <input type="file" id="svgInput" accept=".svg,image/svg+xml" hidden>
@@ -895,6 +911,9 @@ node server/index.js</pre>
     <div id="notification" class="notification"></div>
 
     <script src="script.js"></script>
+    <script src="studio-backup.js"></script>
+    <script src="reliability.js"></script>
+    <script src="pwa.js"></script>
     <script src="studio-intelligence.js"></script>
 </body>
 </html>
