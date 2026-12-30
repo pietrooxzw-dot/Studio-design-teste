@@ -269,12 +269,64 @@
         return { template: { id: "ia-" + artifact.kind, title: artifact.title, category: "ia", label: "Studio Intelligence", size: [artifact.width, artifact.height], bg: bg, search: "", items: items }, transparent: transparent, warnings: warnings };
     }
 
+    // O usuário escolhe onde abrir. Nada é substituído sem um toque explícito.
+    function chooseDestination() {
+        return new Promise(function (resolve) {
+            var previous = document.activeElement;
+            var backdrop = el("div", "studio-dialog-backdrop"), box = el("div", "studio-dialog");
+            box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Onde abrir a arte?");
+            box.appendChild(el("h2", "", "Onde abrir a arte?"));
+            box.appendChild(el("p", "", "A arte original continua aqui na conversa. Trabalho não salvo fica em Versões automáticas."));
+            var list = el("div", "si-destinations");
+            function done(value) { backdrop.remove(); document.removeEventListener("keydown", onKey, true); if (previous && previous.focus) previous.focus(); resolve(value); }
+            function onKey(e) { if (e.key === "Escape") { e.stopPropagation(); done(null); } }
+            [["project", "Em um novo projeto", "O projeto atual não é alterado."],
+             ["page", "Em uma nova prancheta", "Entra no projeto atual, ao lado das outras."],
+             ["replace", "Substituir a prancheta atual", "Dá para voltar com Desfazer."],
+             ["", "Cancelar", ""]].forEach(function (option) {
+                var button = el("button", "si-destination"); button.type = "button"; button.dataset.destination = option[0];
+                button.appendChild(el("strong", "", option[1]));
+                if (option[2]) button.appendChild(el("small", "", option[2]));
+                button.addEventListener("click", function () { done(option[0] || null); });
+                list.appendChild(button);
+            });
+            box.appendChild(list); backdrop.appendChild(box); document.body.appendChild(backdrop);
+            document.addEventListener("keydown", onKey, true);
+            list.firstChild.focus();
+        });
+    }
+
+    function placeOnCurrentBoard(template) {
+        getOrderedShapes().forEach(function (shape) { shape.remove(); });
+        selectShape(null);
+        logoPreview.textContent = ""; logoPreview.style.display = "none";
+        setArtboardSize(template.size[0], template.size[1], false);
+        artboardPreset.value = template.size[0] === template.size[1] ? "square" : (template.size[0] > template.size[1] ? "landscape" : "portrait");
+        customArtboard.hidden = true;
+        transparentBackground.checked = false;
+        canvasBackground.value = template.bg;
+        applyBackground();
+        template.items.forEach(function (item, index) { createShape(libraryItemToShape(item, index + 2)); });
+        normalizeLayers(); renderLayers(); selectShape(null);
+    }
+
     async function openInEditor(artifact) {
         var result = svgToTemplate(artifact);
-        var ok = await studioConfirm({ title: "Abrir arte no editor", message: "Abrir esta arte vai substituir os elementos atuais da prancheta. Deseja continuar?", confirmText: "Abrir no editor" });
-        if (!ok) return false;
-        applyLibraryTemplate(result.template, "Arte aberta no editor! Todos os elementos podem ser editados." + (result.warnings.length ? " Atenção: " + result.warnings.length + " elemento(s) não convertido(s)." : ""));
+        var destination = await chooseDestination();
+        if (!destination) return false;
+        var notice = "Arte aberta no editor! Todos os elementos podem ser editados." + (result.warnings.length ? " Atenção: " + result.warnings.length + " elemento(s) não convertido(s)." : "");
+        if (destination === "project") {
+            applyLibraryTemplate(result.template, notice);
+        } else {
+            ensurePages();
+            if (destination === "page" && pagesList.length >= 20) { showNotification("Limite de 20 pranchetas."); return false; }
+            openStudioEditor();
+            flushHistory();
+            if (destination === "page") addPage(false); else recordHistory();
+            placeOnCurrentBoard(result.template);
+        }
         if (result.transparent) { transparentBackground.checked = true; applyBackground(); }
+        if (destination !== "project") { recordHistory(); showNotification(notice); }
         return true;
     }
     window.StudioIntelligenceArt = { svgToTemplate: svgToTemplate, openInEditor: openInEditor };

@@ -11,7 +11,7 @@ const svg=await p.evaluate(()=>fetch(document.querySelector('#siMessages img').s
 ok(/<image [^>]*data:image\/png/.test(svg),'prévia contém a imagem gerada');
 ok(await p.locator('#siMessages img').evaluate(i=>i.complete&&i.naturalWidth>0),'prévia renderiza');
 ok(/Cloudflare/.test(await p.locator('#siPrivacyNote').innerText()),'aviso de privacidade cita a Cloudflare');
-await p.getByRole('button',{name:'Abrir no editor'}).click();await p.locator('.studio-dialog-confirm').click();await p.waitForTimeout(800);
+await p.getByRole('button',{name:'Abrir no editor'}).click();await p.locator('[data-destination="project"]').click();await p.waitForTimeout(800);
 const types=await p.evaluate(()=>getOrderedShapes().map(s=>s.dataset.type));
 ok(types[0]==='image'&&types.includes('text'),'imagem atrás e textos editáveis no editor',types);
 await p.click('#exportOpen');await p.waitForSelector('#exportDialog');

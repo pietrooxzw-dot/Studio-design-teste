@@ -19,7 +19,7 @@ const U='http://127.0.0.1:8791';
  console.log('  template',JSON.stringify(tpl));
  ok(tpl.n>=7,'conversor gera itens para todos os elementos',tpl);
  ok(!tpl.warn||tpl.warn.length===0,'sem avisos de elementos não convertidos',tpl.warn);
- await btn.click();await p.waitForSelector('.studio-dialog-confirm');await p.locator('.studio-dialog-confirm').click();await p.waitForTimeout(800);
+ await btn.click();await p.locator('[data-destination="project"]').click();await p.waitForTimeout(800);
  const ed=await p.evaluate(()=>({types:getOrderedShapes().map(s=>s.dataset.type),vis:document.getElementById('editorPage')?!document.getElementById('editorPage').hidden:null}));
  console.log('  editor',JSON.stringify(ed));
  ok(ed.types.length>=7,'elementos criados no editor',ed);

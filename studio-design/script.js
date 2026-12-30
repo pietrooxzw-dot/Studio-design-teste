@@ -12987,6 +12987,24 @@ function saveStudioSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.st
     new MutationObserver(apply).observe(main, { attributes: true, attributeFilter: ["hidden"] });
     (MQ.addEventListener ? MQ.addEventListener("change", apply) : MQ.addListener(apply));
     apply();
+    // ---- barra inferior: setas avisam que há mais ferramentas e levam até elas (também por toque) ----
+    const arrows = [-1, 1].map(function(dir) {
+        const a = document.createElement("button");
+        a.type = "button"; a.className = "mob-more-tools " + (dir < 0 ? "prev" : "next"); a.hidden = true;
+        a.textContent = dir < 0 ? "‹" : "›";
+        a.setAttribute("aria-label", dir < 0 ? "Ferramentas anteriores" : "Mais ferramentas");
+        a.addEventListener("click", function() { bar.scrollBy({ left: dir * Math.max(120, bar.clientWidth - 150), behavior: "smooth" }); });
+        if (dir < 0) bar.insertBefore(a, bar.firstChild); else bar.appendChild(a);
+        return a;
+    });
+    function syncArrows() {
+        const max = bar.scrollWidth - bar.clientWidth;
+        arrows[0].hidden = bar.scrollLeft <= 2;
+        arrows[1].hidden = bar.scrollLeft >= max - 2;
+    }
+    bar.addEventListener("scroll", syncArrows, { passive: true });
+    new ResizeObserver(syncArrows).observe(bar);
+
     window.studioMobile = { open: openSheet, close: closeSheet, isOn: function() { return body.classList.contains("mob-ed"); } };
 })();
 

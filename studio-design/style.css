@@ -2643,6 +2643,14 @@ body.mob-ed #mobBar button.active, body.mob-ed #mobBar button[aria-selected="tru
     body.mob-ed .notification { max-width: min(300px, calc(100vw - 32px)); padding: 9px 13px; font-size: 13px; line-height: 1.35; }
 }
 
+/* Etapa 1 — setas da barra inferior no celular (margem negativa: não ocupam espaço) */
+@media (max-width: 860px) {
+    body.mob-ed #mobBar .mob-more-tools { position: sticky; z-index: 2; flex: 0 0 36px; width: 36px; align-self: stretch; padding: 0; border: 0; font-size: 26px; line-height: 1; color: #F0BC6A; cursor: pointer; }
+    body.mob-ed #mobBar .mob-more-tools[hidden] { display: none; }
+    body.mob-ed #mobBar .mob-more-tools.prev { left: -4px; margin-right: -36px; background: linear-gradient(90deg, #17191D 65%, #17191D00); }
+    body.mob-ed #mobBar .mob-more-tools.next { right: -4px; margin-left: -36px; background: linear-gradient(270deg, #17191D 65%, #17191D00); }
+}
+
 /* Etapa 1 — painel de versões */
 .safety-panel .studio-dialog { max-height: 84vh; display: flex; flex-direction: column; }
 .safety-list { overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; }
