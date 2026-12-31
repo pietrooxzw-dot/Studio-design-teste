@@ -2667,3 +2667,8 @@ body.mob-ed #mobBar button.active, body.mob-ed #mobBar button[aria-selected="tru
 .update-bar { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 20001; display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 24px); padding: 8px 8px 8px 14px; background: #17191D; border: 1px solid #C98624; border-radius: 12px; color: #F2E8D8; font-size: 13px; box-shadow: 0 8px 24px #000a; }
 .update-bar button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: #E9A33B; color: #0B0C0E; font-weight: 700; cursor: pointer; }
 .update-bar button.later { background: transparent; color: #A6A093; }
+
+/* O trilho rola na vertical e cortava os painéis de Formas e Biblioteca: no computador eles flutuam na tela. */
+@media (min-width: 861px) {
+    .app-editor-view > .tool-rail > .tool-flyout { position: fixed; top: 96px; left: 49px; max-height: calc(100vh - 108px); overflow-y: auto; }
+}

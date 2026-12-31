@@ -47,7 +47,7 @@ await p.evaluate(()=>StudioSafety.snapshots().then(l=>{window.__n=l.length}));
 ok(await p.evaluate(()=>window.__n)>=3,'versões anteriores preservadas');
 // imagem + backup
 await p.evaluate((src)=>{createShape({type:'image',src,width:'40px',height:'40px',left:'5px',top:'5px'});recordHistory();},PNG);
-await p.click('#saveProject');await p.waitForTimeout(900);
+await p.click('#saveProject');await p.locator('.studio-dialog-confirm').click();await p.waitForTimeout(900);
 let [d]=await Promise.all([p.waitForEvent('download'),p.evaluate(()=>{StudioSafety.exportAll()})]);await d.saveAs('/tmp/bk.json');
 const bk=JSON.parse(fs.readFileSync('/tmp/bk.json','utf8'));
 ok(bk.format==='studio-design-backup'&&bk.projects.length===1&&Object.keys(bk.images).length===1,'backup de todos com imagens');

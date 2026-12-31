@@ -20,7 +20,7 @@ await ctx.setOffline(true);await new Promise(r=>{server.close(r);server.closeAll
 await p.reload();await p.waitForTimeout(900);
 ok(await p.evaluate(()=>typeof getOrderedShapes==='function'&&getSavedProjects()[0].name==='Offline 1'&&getOrderedShapes().length===1),'recarrega sem internet com o projeto');
 await p.evaluate(()=>{openStudioEditor();createShape({type:'circle',color:'#00ff00',width:'50px',height:'50px',left:'200px',top:'20px'});recordHistory();});
-await p.click('#saveProject');await p.waitForTimeout(800);
+await p.click('#saveProject');await p.locator('.studio-dialog-confirm').click();await p.waitForTimeout(800);
 ok(await p.evaluate(()=>getSavedProjects()[0].state.shapes.length)===2,'salva sem internet');
 // nova versão publicada
 await new Promise(r=>server.listen(8792,'127.0.0.1',r));await ctx.setOffline(false);

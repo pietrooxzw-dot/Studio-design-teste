@@ -3247,6 +3247,7 @@ function openStudioEditor() {
     // As réguas só podem ser medidas com o editor visível (antes ficavam deslocadas até redimensionar a janela).
     renderRulers();
     requestAnimationFrame(renderRulers);
+    if (window.refreshProjectTitle) window.refreshProjectTitle();
 }
 
 // Gera um ID único (que ainda não existe em "taken": Set de IDs ou lista de projetos).
@@ -3918,6 +3919,7 @@ function setCurrentProject(id) {
     } catch (error) {
         /* sem espaço para o lembrete: o projeto em si não é afetado */
     }
+    if (window.refreshProjectTitle) window.refreshProjectTitle();
 }
 
 // Alterações não salvas: o estado atual difere do último ponto limpo?
@@ -3929,6 +3931,7 @@ function markEditorClean(serializedState) {
     } catch (error) {
         savedSnapshot = null; // na dúvida, considera "não salvo"
     }
+    if (window.refreshProjectTitle) window.refreshProjectTitle();
 }
 
 function hasUnsavedChanges() {
@@ -4427,19 +4430,20 @@ async function saveCurrentProject() {
             const now = new Date().toLocaleString("pt-BR");
             let project;
 
+            // O nome aparece em todo salvamento, já preenchido: dá para trocar (ou só confirmar com Enter).
+            const suggested = existing ? existing.name : (state.name ? state.name + " — Projeto" : "Meu projeto");
+            const projectName = await studioPrompt({
+                title: "Salvar projeto",
+                message: existing ? "Confirme ou altere o nome do projeto." : "Qual nome deseja dar a este projeto?",
+                input: { label: "NOME DO PROJETO", value: suggested },
+                confirmText: "Salvar"
+            });
+
+            if (projectName === null) return; // cancelou: nada foi salvo
+
             if (existing) {
-                project = Object.assign({}, existing, { updatedAt: now, state: state, thumb: thumb });
+                project = Object.assign({}, existing, { name: projectName, updatedAt: now, state: state, thumb: thumb });
             } else {
-                const suggested = state.name ? state.name + " — Projeto" : "Meu projeto";
-                const projectName = await studioPrompt({
-                    title: "Salvar projeto",
-                    message: "Qual nome deseja dar a este projeto?",
-                    input: { label: "NOME DO PROJETO", value: suggested },
-                    confirmText: "Salvar"
-                });
-
-                if (projectName === null) return; // cancelou: nada foi salvo
-
                 project = {
                     id: generateProjectId(projects),
                     name: projectName,
@@ -4480,11 +4484,27 @@ const railShapesButton = document.getElementById("railShapesButton");
 const railShapesFlyout = document.getElementById("railShapesFlyout");
 const railToolButtons = document.querySelectorAll("[data-editor-tool]");
 
-function setActiveRailTool(tool) {
-    railToolButtons.forEach(function(button) {
-        button.classList.toggle("active", button.dataset.editorTool === tool);
+// A ferramenta em uso fica guardada aqui; o destaque visual é derivado dela.
+var currentRailTool = "select";
+
+// Um único botão destacado: o do painel aberto (Formas/Biblioteca) ou, sem painel, o da ferramenta em uso.
+function syncRailHighlight() {
+    const library = document.getElementById("libraryFlyout");
+    const panel = library && !library.hidden ? "railLibraryButton" : (!railShapesFlyout.hidden ? "railShapesButton" : "");
+    document.querySelectorAll(".tool-rail-button").forEach(function(button) {
+        button.classList.toggle("active", panel ? button.id === panel : button.dataset.editorTool === currentRailTool);
     });
 }
+
+function setActiveRailTool(tool) {
+    currentRailTool = tool;
+    syncRailHighlight();
+}
+
+["railShapesFlyout", "libraryFlyout"].forEach(function(id) {
+    const flyout = document.getElementById(id);
+    if (flyout) new MutationObserver(syncRailHighlight).observe(flyout, { attributes: true, attributeFilter: ["hidden"] });
+});
 
 railToolButtons.forEach(function(button) {
     button.addEventListener("click", function() {
@@ -4502,21 +4522,24 @@ railToolButtons.forEach(function(button) {
     });
 });
 
+function useSelectTool() {
+    const select = document.querySelector('[data-editor-tool="select"]');
+    if (select) select.click();
+}
+
 railShapesButton.addEventListener("click", function(event) {
     event.stopPropagation();
     railShapesFlyout.hidden = !railShapesFlyout.hidden;
-    setActiveRailTool("shapes");
-    railShapesButton.classList.toggle("active", !railShapesFlyout.hidden);
+    syncRailHighlight();
 });
 
 railShapesFlyout.querySelectorAll("[data-rail-shape]").forEach(function(button) {
     button.addEventListener("click", function() {
         const shapeType = button.dataset.railShape;
         const originalButton = document.querySelector('[data-shape="' + shapeType + '"]');
+        useSelectTool(); // sai de lápis, borracha, laço etc. antes de mexer na forma nova
         if (originalButton) originalButton.click();
         railShapesFlyout.hidden = true;
-        setActiveRailTool("shapes");
-        railShapesButton.classList.add("active");
     });
 });
 
@@ -4668,7 +4691,7 @@ renderRulers();
 // Navegação pela área de trabalho com a ferramenta Mão
 let handPan = null;
 canvasViewport.addEventListener("pointerdown", function(event) {
-    if (!document.querySelector('[data-editor-tool="hand"].active')) return;
+    if (currentRailTool !== "hand") return;
     if (event.button !== 0) return;
     handPan = { x: event.clientX, y: event.clientY, left: canvasViewport.scrollLeft, top: canvasViewport.scrollTop };
     canvasViewport.setPointerCapture(event.pointerId);
@@ -5410,6 +5433,7 @@ editPathButton.addEventListener("click", function() {
 
 railShapesFlyout.querySelectorAll("[data-rail-path]").forEach(function(button) {
     button.addEventListener("click", function() {
+        useSelectTool();
         addPathPreset(button.dataset.railPath);
         railShapesFlyout.hidden = true;
     });
@@ -6874,7 +6898,7 @@ document.addEventListener("keydown", function(event) {
 document.addEventListener("keyup", function(event) {
     if (event.code !== "Space") return;
     spaceHeld = false;
-    if (!handPan) canvasViewport.style.cursor = document.querySelector('[data-editor-tool="hand"].active') ? "grab" : "";
+    if (!handPan) canvasViewport.style.cursor = currentRailTool === "hand" ? "grab" : "";
 });
 canvasViewport.addEventListener("pointerdown", function(event) {
     if (!spaceHeld || event.button !== 0) return;
@@ -7211,7 +7235,6 @@ function updateEyedropperChip() {
 function setEyedropper(active) {
     if (eyedropperActive !== active) pickedColor = null;
     eyedropperActive = active;
-    document.querySelectorAll('[data-editor-tool="eyedropper"]').forEach(function(button) { button.classList.toggle("active", active); });
     canvas.style.cursor = active ? "crosshair" : "";
     updateEyedropperChip();
 }
@@ -7262,7 +7285,7 @@ document.addEventListener("keydown", function(event) {
 let marquee = null;
 canvas.addEventListener("pointerdown", function(event) {
     if (event.button !== 0 || event.target !== canvas || eyedropperActive || spaceHeld || freeTool) return;
-    if (document.querySelector('[data-editor-tool="hand"].active, [data-editor-tool="pen"].active')) return;
+    if (currentRailTool === "hand" || currentRailTool === "pen") return;
     if (typeof penState !== "undefined" && penState) return;
     const rect = canvas.getBoundingClientRect();
     const scale = Number(zoomRange.value) / 100;
@@ -11830,7 +11853,7 @@ function rotateSelection90(clockwise) { transformSelection({ rotate: clockwise ?
 
 // ----- Laço (seleção à mão livre) -----
 let lassoState = null;
-function lassoActive() { return Boolean(document.querySelector('[data-editor-tool="lasso"].active')); }
+function lassoActive() { return currentRailTool === "lasso"; }
 function pointInLassoPolygon(x, y, poly) {
     let inside = false;
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -12659,7 +12682,11 @@ function saveStudioSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.st
     // Nome do projeto/marca no centro da barra superior.
     const title = document.createElement("span"); title.className = "top-title"; title.id = "topTitle";
     topbar.insertBefore(title, actions);
-    function refreshTitle() { const n = (typeof logoName !== "undefined" && logoName.value) ? logoName.value : "Projeto sem título"; title.textContent = n; }
+    function refreshTitle() {
+        const saved = currentProjectId && getSavedProjects().find(function(p) { return p.id === currentProjectId; });
+        title.textContent = (saved && saved.name) || logoName.value || "Projeto sem título";
+    }
+    window.refreshProjectTitle = refreshTitle;
     if (typeof logoName !== "undefined") logoName.addEventListener("input", refreshTitle);
     refreshTitle();
 })();
