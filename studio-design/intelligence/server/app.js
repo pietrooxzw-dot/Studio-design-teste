@@ -23,6 +23,7 @@ const STATIC = {
   '/studio-intelligence.js': ['studio-intelligence.js', 'text/javascript; charset=utf-8'],
   '/studio-backup.js': ['studio-backup.js', 'text/javascript; charset=utf-8'],
   '/reliability.js': ['reliability.js', 'text/javascript; charset=utf-8'],
+  '/studio-fonts.js': ['studio-fonts.js', 'text/javascript; charset=utf-8'],
   '/pwa.js': ['pwa.js', 'text/javascript; charset=utf-8'],
   '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json; charset=utf-8'],

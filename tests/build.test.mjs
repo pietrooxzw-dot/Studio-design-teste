@@ -10,6 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const expectedFiles = [
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'index.html', 'manifest.webmanifest', 'pwa.js', 'reliability.js', 'script.js', 'studio-backup.js',
+  'studio-fonts.js',
   'studio-intelligence.css', 'studio-intelligence.js', 'style.css', 'sw.js',
 ];
 const listFiles = async (directory) => (await readdir(directory, { recursive: true, withFileTypes: true }))

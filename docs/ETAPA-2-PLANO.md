@@ -38,3 +38,11 @@ Todas serão locais (funcionam offline); o tamanho real carregado é medido ante
 - O Preview tem a proteção de login da Vercel: se a sessão vencer, o app pede para entrar de novo.
 - Renomear a branch ou o projeto muda o endereço.
 - Produção: não alterada. Uma origem de produção é decisão futura, com autorização.
+
+## V1 — Fontes importadas (feito em 31/12/2026)
+- TTF, OTF e WOFF até 5 MB, no máximo 40 arquivos. WOFF2 e TTC são recusados.
+- Sem biblioteca: `FontFace` do navegador valida e desenha; `studio-fonts.js` lê só nome, peso e estilo. opentype.js (MIT) fica para o E2.
+- Guardadas no IndexedDB `studio-design-fonts`, separado dos projetos; atualizar o app não apaga.
+- Vão no backup dos projetos que as usam. SVG exportado leva a fonte embutida (atenção à licença).
+- Não há texto/sincronização em servidor: os arquivos não saem do aparelho.
+- Limites: Studio Intelligence não usa fontes importadas; texto em curvas continua aproximado por pixels (E2).

@@ -87,7 +87,12 @@
                 checkState(project.state, images);
             } catch (e) { fail("projeto " + (index + 1) + ": " + e.message); }
         });
-        return { projects: data.projects, images: images, createdAt: data.createdAt || "" };
+        var fonts = data.fonts === undefined ? [] : data.fonts;
+        if (!Array.isArray(fonts) || fonts.length > 40) fail("lista de fontes inválida");
+        fonts.forEach(function (font) {
+            if (!isObject(font) || typeof font.file !== "string" || typeof font.data !== "string" || !/^[A-Za-z0-9+\/]+={0,2}$/.test(font.data.slice(0, 200))) fail("fonte inválida no backup");
+        });
+        return { projects: data.projects, images: images, fonts: fonts, createdAt: data.createdAt || "" };
     }
 
     function eachShape(state, fn) {

@@ -2610,7 +2610,13 @@ function measureLogoLayout() {
     }
 }
 
+// O SVG final leva junto as fontes importadas que ele usa.
 function createSVG() {
+    const svg = createSVGMarkup();
+    return window.StudioFonts ? window.StudioFonts.embed(svg) : svg;
+}
+
+function createSVGMarkup() {
     const textLayouts = measureTextLayouts();
     const logoLayout = measureLogoLayout();
     const width = parseInt(canvas.dataset.artboardWidth || canvas.clientWidth);
@@ -10294,6 +10300,8 @@ async function convertTextToOutlines(shape) {
         saved.shapes.forEach(function(s) { delete s.dataset.hidden; });
         saved.shapes = [];
         if (saved.stroke !== undefined) shape.dataset.textStroke = saved.stroke;
+        logoPreview.style.display = saved.logo; // antes de gravar o histórico, senão Ctrl+Z exigia dois cliques
+        transparentBackground.checked = saved.transparent;
         created.forEach(function(made) { shape.parentNode.insertBefore(made, shape); });
         shape.remove();
         normalizeLayers();
@@ -12300,6 +12308,7 @@ function saveStudioSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.st
         } catch (e) { /* segue para o banco */ }
         studioSettings.warnExit = false;
         if (window.StudioSafety) await window.StudioSafety.destroy();
+        if (window.StudioFonts) await window.StudioFonts.destroy();
         await new Promise(function(resolve) {
             try {
                 const req = indexedDB.deleteDatabase(IDB_NAME);
@@ -12642,7 +12651,7 @@ function saveStudioSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.st
 
     // 5) Barra de menus (cada item aciona um recurso que já existe).
     const MENUS = [
-        ["Arquivo", [["Salvar projeto", "", function() { click("saveProject"); }], ["Exportar…", "", function() { click("exportOpen"); }], ["Exportar PNG", "", function() { click("exportPNG"); }], ["Exportar SVG", "", function() { click("exportSVG"); }], ["Importar SVG…", "", function() { click("importSVG"); }], ["-"], ["Backup deste projeto", "", function() { if (window.StudioSafety) window.StudioSafety.exportCurrent(); }], ["Versões automáticas…", "", function() { if (window.StudioSafety) window.StudioSafety.showVersions(null); }], ["-"], ["Voltar ao início", "", function() { click("backHomeButton"); }]]],
+        ["Arquivo", [["Salvar projeto", "", function() { click("saveProject"); }], ["Exportar…", "", function() { click("exportOpen"); }], ["Exportar PNG", "", function() { click("exportPNG"); }], ["Exportar SVG", "", function() { click("exportSVG"); }], ["Importar SVG…", "", function() { click("importSVG"); }], ["-"], ["Backup deste projeto", "", function() { if (window.StudioSafety) window.StudioSafety.exportCurrent(); }], ["Versões automáticas…", "", function() { if (window.StudioSafety) window.StudioSafety.showVersions(null); }], ["-"], ["Fontes…", "", function() { if (window.StudioFonts) window.StudioFonts.open(); }], ["-"], ["Voltar ao início", "", function() { click("backHomeButton"); }]]],
         ["Editar", [["Desfazer", "Ctrl+Z", function() { click("undoButton"); }], ["Refazer", "Ctrl+Y", function() { click("redoButton"); }], ["-"], ["Selecionar tudo", "Ctrl+A", function() { selectAllShapes(); }], ["Duplicar seleção", "Ctrl+D", function() { duplicateSelectedShape(); }], ["Excluir seleção", "Del", function() { click("deleteShape"); }]]],
         ["Exibir", [["Ajustar à tela", "Shift+0", function() { click("zoomFit"); }], ["Aumentar zoom", "", function() { const b = document.querySelector('[data-editor-tool="zoom-in"]'); if (b) b.click(); }], ["Diminuir zoom", "", function() { const b = document.querySelector('[data-editor-tool="zoom-out"]'); if (b) b.click(); }], ["-"], ["Réguas", "", function() { click("toggleRulers"); }, function() { return $("toggleRulers").getAttribute("aria-pressed") === "true"; }], ["Grade", "", function() { $("showGrid").click(); }, function() { return $("showGrid").checked; }], ["Encaixar na grade", "", function() { $("snapToGrid").click(); }, function() { return $("snapToGrid").checked; }], ["Limpar guias", "", function() { click("clearGuides"); }]]],
         ["Ajuda", [["Atalhos do teclado", "?", function() { click("showShortcuts"); }], ["Alternar modo Iniciante/Avançado", "", function() { click("uiLevel"); }], ["Verificar atualizações", "", function() { if (window.studioUpdate) window.studioUpdate.check(true); else showNotification("Atualizações indisponíveis neste endereço."); }]]]
@@ -12800,6 +12809,10 @@ function saveStudioSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.st
         });
         menuSheet.appendChild(b);
     });
+    const fontsItem = document.createElement("button");
+    fontsItem.type = "button"; fontsItem.innerHTML = "<span>Fontes</span>";
+    fontsItem.addEventListener("click", function() { closeSheet(); if (window.StudioFonts) window.StudioFonts.open(); });
+    menuSheet.appendChild(fontsItem);
     const updateItem = document.createElement("button");
     updateItem.type = "button"; updateItem.innerHTML = "<span>Verificar atualizações</span>";
     updateItem.addEventListener("click", function() { closeSheet(); if (window.studioUpdate) window.studioUpdate.check(true); else showNotification("Atualizações indisponíveis neste endereço."); });

@@ -10,6 +10,7 @@ export const publicFiles = Object.freeze([
   'index.html',
   'style.css',
   'script.js',
+  'studio-fonts.js',
   'studio-intelligence.css',
   'studio-intelligence.js',
   'studio-backup.js',

@@ -4,7 +4,7 @@ const BUILD_ID = "__BUILD_ID__";
 const PREFIX = "studio-design-shell-";
 const CACHE = PREFIX + BUILD_ID;
 const FILES = [
-    "./", "index.html", "style.css", "script.js", "studio-backup.js", "reliability.js", "pwa.js",
+    "./", "index.html", "style.css", "script.js", "studio-fonts.js", "studio-backup.js", "reliability.js", "pwa.js",
     "studio-intelligence.css", "studio-intelligence.js", "manifest.webmanifest",
     "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"
 ];

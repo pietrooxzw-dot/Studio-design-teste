@@ -304,7 +304,9 @@
             } catch (e) { bad.push(projects[i].name); }
         }
         if (!good.length) { showNotification(bad.length ? "Não foi possível montar o backup de: " + bad.join(", ") + "." : "Não há projetos salvos para exportar."); return null; }
-        var text = JSON.stringify(B.buildBackup(good, function (k) { return imageRegistry.get(k); }));
+        var data = B.buildBackup(good, function (k) { return imageRegistry.get(k); });
+        if (window.StudioFonts) { var used = await window.StudioFonts.forProjects(good); if (used.length) data.fonts = used; }
+        var text = JSON.stringify(data);
         if (text.length > B.LIMITS.fileChars) { showNotification("Backup grande demais para ser restaurado. Exporte os projetos um a um em Meus projetos.", 9000); return null; }
         download(fileName(label), text);
         showNotification("Backup gerado com " + good.length + " projeto(s)." + (bad.length ? " Ficaram de fora: " + bad.join(", ") + "." : ""), bad.length ? 9000 : 4000);
@@ -350,7 +352,8 @@
         }
         renderDashboardProjects("homeProjects", 10);
         renderDashboardProjects("allProjects");
-        return { added: added.length, skipped: skipped };
+        var fontResult = window.StudioFonts ? await window.StudioFonts.restore(backup.fonts) : { added: 0, errors: [] };
+        return { added: added.length, skipped: skipped, fonts: fontResult.added, fontErrors: fontResult.errors };
     }
     function chooseBackup() {
         var input = document.createElement("input"); input.type = "file"; input.accept = ".json,application/json"; input.id = "backupFile"; input.hidden = true;
@@ -361,7 +364,7 @@
             try {
                 if (file.size > B.LIMITS.fileChars) throw new Error("o arquivo é grande demais");
                 var result = await importText(await file.text());
-                await studioAlert({ title: "Backup restaurado", message: result.added + " projeto(s) adicionado(s)." + (result.skipped ? " " + result.skipped + " já existiam iguais e foram ignorados." : "") + " Nenhum projeto existente foi substituído." });
+                await studioAlert({ title: "Backup restaurado", message: result.added + " projeto(s) adicionado(s)." + (result.skipped ? " " + result.skipped + " já existiam iguais e foram ignorados." : "") + " Nenhum projeto existente foi substituído." + (result.fonts ? " " + result.fonts + " fonte(s) restaurada(s)." : "") + (result.fontErrors.length ? " Fontes não restauradas: " + result.fontErrors.join("; ") + "." : "") });
             } catch (error) {
                 await studioAlert({ title: "Não foi possível restaurar", message: "Nada foi alterado. Motivo: " + (error && error.message ? error.message : "erro desconhecido") + "." });
             }

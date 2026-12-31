@@ -2672,3 +2672,23 @@ body.mob-ed #mobBar button.active, body.mob-ed #mobBar button[aria-selected="tru
 @media (min-width: 861px) {
     .app-editor-view > .tool-rail > .tool-flyout { position: fixed; top: 96px; left: 49px; max-height: calc(100vh - 108px); overflow-y: auto; }
 }
+
+/* Fontes importadas */
+.fonts-manage { width: 100%; min-height: 36px; margin: 6px 0 10px; border: 1px solid #292C32; border-radius: 8px; background: #17191D; color: #E9A33B; font: inherit; font-size: 12px; cursor: pointer; }
+.fonts-manage:hover { border-color: #E9A33B; }
+body.mob-ed .fonts-manage { min-height: 44px; }
+.fonts-backdrop { position: fixed; inset: 0; z-index: 90000; display: grid; place-items: center; padding: 12px; background: rgba(11,12,14,.72); backdrop-filter: blur(6px); }
+.fonts-box { display: flex; flex-direction: column; gap: 12px; width: min(460px, 100%); max-height: min(640px, calc(100vh - 24px)); max-height: min(640px, calc(100dvh - 24px)); padding: 16px; background: #17191D; border: 1px solid #292C32; border-radius: 16px; color: #F2E8D8; box-shadow: 0 16px 48px #000b; }
+.fonts-box header { display: flex; align-items: center; justify-content: space-between; }
+.fonts-box h2 { margin: 0; font-size: 17px; }
+.fonts-close { width: 44px; height: 44px; border: 0; background: transparent; color: #A6A093; font-size: 24px; cursor: pointer; }
+.fonts-add { min-height: 44px; flex: none; border: 0; border-radius: 10px; background: #E9A33B; color: #0B0C0E; font: inherit; font-weight: 700; cursor: pointer; }
+.fonts-status { margin: 0; white-space: pre-line; font-size: 13px; color: #E9A33B; overflow-wrap: anywhere; }
+.fonts-status:empty { display: none; }
+.fonts-list { flex: 1 1 auto; min-height: 80px; overflow-y: auto; }
+.fonts-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #292C32; }
+.fonts-sample { width: 48px; flex: none; text-align: center; font-size: 28px; line-height: 1.2; }
+.fonts-info { display: flex; flex: 1; min-width: 0; flex-direction: column; overflow-wrap: anywhere; }
+.fonts-info small, .fonts-note, .fonts-empty { color: #A6A093; font-size: 12px; }
+.fonts-remove { min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: #E9A33B; cursor: pointer; }
+.fonts-note { margin: 0; line-height: 1.45; }

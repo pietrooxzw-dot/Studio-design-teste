@@ -6,3 +6,4 @@ NÃO prova que o Gemini real funciona. Uso (requer Playwright): `node server.cjs
 - **Editor real no Chromium, sem IA**: t5 (salvamento, recuperação, backup), t6 (offline e atualização), t7 (celular **emulado**, não é aparelho físico).
 - **Cliques reais nas ferramentas** (sem IA): t9 (formas, biblioteca, destaque único, renomear; online e offline; sobe o próprio servidor com o build).
 - **Atualização contínua** (sem IA): t10 (publica versões novas na mesma origem; sobe o próprio servidor).
+- **Fontes importadas** (sem IA): t11 (TTF/OTF/WOFF, offline, backup, remoção, celular emulado; fontes de teste próprias em `tests/fixtures/fonts`).
