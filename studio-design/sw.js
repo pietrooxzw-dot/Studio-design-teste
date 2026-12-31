@@ -34,6 +34,7 @@ self.addEventListener("message", function (event) {
 self.addEventListener("fetch", function (event) {
     const request = event.request, url = new URL(request.url);
     if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.includes("/api/")) return;
+    if (url.searchParams.has("entrar")) return; // novo login no Preview protegido
     const scope = new URL(self.registration.scope).pathname;
     let path = url.pathname.startsWith(scope) ? url.pathname.slice(scope.length) : null;
     if (path === "") path = "./";

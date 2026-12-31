@@ -12645,7 +12645,7 @@ function saveStudioSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.st
         ["Arquivo", [["Salvar projeto", "", function() { click("saveProject"); }], ["Exportar…", "", function() { click("exportOpen"); }], ["Exportar PNG", "", function() { click("exportPNG"); }], ["Exportar SVG", "", function() { click("exportSVG"); }], ["Importar SVG…", "", function() { click("importSVG"); }], ["-"], ["Backup deste projeto", "", function() { if (window.StudioSafety) window.StudioSafety.exportCurrent(); }], ["Versões automáticas…", "", function() { if (window.StudioSafety) window.StudioSafety.showVersions(null); }], ["-"], ["Voltar ao início", "", function() { click("backHomeButton"); }]]],
         ["Editar", [["Desfazer", "Ctrl+Z", function() { click("undoButton"); }], ["Refazer", "Ctrl+Y", function() { click("redoButton"); }], ["-"], ["Selecionar tudo", "Ctrl+A", function() { selectAllShapes(); }], ["Duplicar seleção", "Ctrl+D", function() { duplicateSelectedShape(); }], ["Excluir seleção", "Del", function() { click("deleteShape"); }]]],
         ["Exibir", [["Ajustar à tela", "Shift+0", function() { click("zoomFit"); }], ["Aumentar zoom", "", function() { const b = document.querySelector('[data-editor-tool="zoom-in"]'); if (b) b.click(); }], ["Diminuir zoom", "", function() { const b = document.querySelector('[data-editor-tool="zoom-out"]'); if (b) b.click(); }], ["-"], ["Réguas", "", function() { click("toggleRulers"); }, function() { return $("toggleRulers").getAttribute("aria-pressed") === "true"; }], ["Grade", "", function() { $("showGrid").click(); }, function() { return $("showGrid").checked; }], ["Encaixar na grade", "", function() { $("snapToGrid").click(); }, function() { return $("snapToGrid").checked; }], ["Limpar guias", "", function() { click("clearGuides"); }]]],
-        ["Ajuda", [["Atalhos do teclado", "?", function() { click("showShortcuts"); }], ["Alternar modo Iniciante/Avançado", "", function() { click("uiLevel"); }]]]
+        ["Ajuda", [["Atalhos do teclado", "?", function() { click("showShortcuts"); }], ["Alternar modo Iniciante/Avançado", "", function() { click("uiLevel"); }], ["Verificar atualizações", "", function() { if (window.studioUpdate) window.studioUpdate.check(true); else showNotification("Atualizações indisponíveis neste endereço."); }]]]
     ];
     const bar = document.createElement("nav");
     bar.className = "menu-bar"; bar.setAttribute("aria-label", "Menus do editor");
@@ -12800,6 +12800,10 @@ function saveStudioSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.st
         });
         menuSheet.appendChild(b);
     });
+    const updateItem = document.createElement("button");
+    updateItem.type = "button"; updateItem.innerHTML = "<span>Verificar atualizações</span>";
+    updateItem.addEventListener("click", function() { closeSheet(); if (window.studioUpdate) window.studioUpdate.check(true); else showNotification("Atualizações indisponíveis neste endereço."); });
+    menuSheet.appendChild(updateItem);
     function refreshMenu() {
         menuSheet.querySelectorAll("button").forEach(function(b) {
             const t = $(b.dataset.mobTarget);
