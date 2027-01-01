@@ -45,4 +45,11 @@ Todas serão locais (funcionam offline); o tamanho real carregado é medido ante
 - Guardadas no IndexedDB `studio-design-fonts`, separado dos projetos; atualizar o app não apaga.
 - Vão no backup dos projetos que as usam. SVG exportado leva a fonte embutida (atenção à licença).
 - Não há texto/sincronização em servidor: os arquivos não saem do aparelho.
-- Limites: Studio Intelligence não usa fontes importadas; texto em curvas continua aproximado por pixels (E2).
+- Limites: Studio Intelligence não usa fontes importadas.
+
+## E2 — Texto em curvas (entregue, aguardando avaliação manual)
+
+- `studio-outlines.js` lê o arquivo da fonte com opentype.js 2.0.2 (MIT, copiado em `vendor/`, ~180 KB, carregado só no primeiro uso, disponível offline) e cria um caminho editável por letra, agrupados. Nenhum pixel é rastreado.
+- As posições das letras vêm do próprio navegador (mesmo `<text>` da exportação), preservando alinhamento, espaçamento, rotação, espelhamento e texto em caminho/área.
+- A biblioteca tinha dois erros com fontes variáveis, corrigidos (ver `vendor/opentype.PATCH.md`).
+- Limites: fontes do sistema só no Chrome/Edge de computador (com permissão); no celular é preciso importar o arquivo. WOFF2 não é aceito. Negrito artificial vira contorno. Emoji e escritas complexas não são suportados. Texto com degradê, sombra, esmaecimento ou máscara vira um único caminho. Texto em caminho não recebe sublinhado/tachado. Até 600 letras por vez. O PDF do Studio continua sendo imagem (P1).

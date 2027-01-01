@@ -267,6 +267,7 @@
         return result;
     };
     api.list = function () { return fonts.map(function (f) { return { id: f.id, family: f.family, style: f.style, weight: f.weight, italic: f.italic, format: f.format, size: f.size }; }); };
+    api.faces = function (family) { return fonts.filter(function (f) { return f.family === family; }).map(function (f) { return { data: f.data, weight: f.weight, italic: f.italic }; }); };
     api.importFiles = importFiles;
     api.remove = remove;
     api.destroy = function () {

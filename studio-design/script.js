@@ -543,6 +543,7 @@ function getProjectState() {
                 group: shape.dataset.group || "",
                 path: shape.dataset.type === "path" ? (shape.dataset.path || "") : "",
                 fillNone: shape.dataset.fillNone === "true",
+                fillRule: shape.dataset.fillRule || "",
                 text: shape.dataset.text || "",
                 fontFamily: shape.dataset.fontFamily || "Arial",
                 fontSize: shape.dataset.fontSize || "32",
@@ -824,6 +825,7 @@ function createShape(item) {
         shape.classList.add("shape-path");
         shape.dataset.path = typeof item.path === "string" ? item.path : JSON.stringify(item.path || { closed: false, nodes: [] });
         if (item.fillNone === true || item.fillNone === "true") shape.dataset.fillNone = "true";
+        if (item.fillRule === "nonzero") shape.dataset.fillRule = "nonzero";
         if (Number(item.strokeWidth) > 0) {
             shape.dataset.strokeWidth = String(Number(item.strokeWidth));
             shape.dataset.strokeColor = item.strokeColor || "#000000";
@@ -2745,7 +2747,7 @@ function createSVGMarkup() {
         if (type === "path") {
             const pathData = parsePath(shape);
             const fillNone = shape.dataset.fillNone === "true";
-            shapesSVG += `<path d="${pathToD(pathData, shapeWidth, shapeHeight, -shapeWidth / 2, -shapeHeight / 2)}" fill="${fillNone ? "none" : fill}" stroke="${strokeWidth > 0 ? strokeColor : "none"}" stroke-width="${strokeWidth}"${strokeExtraAttrs(strokeSpec(shape))} fill-rule="evenodd" transform="${transform}" />`;
+            shapesSVG += `<path d="${pathToD(pathData, shapeWidth, shapeHeight, -shapeWidth / 2, -shapeHeight / 2)}" fill="${fillNone ? "none" : fill}" stroke="${strokeWidth > 0 ? strokeColor : "none"}" stroke-width="${strokeWidth}"${strokeExtraAttrs(strokeSpec(shape))} fill-rule="${shape.dataset.fillRule === "nonzero" ? "nonzero" : "evenodd"}" transform="${transform}" />`;
         }
 
         if (type === "line") {
@@ -4797,6 +4799,12 @@ function pathSegments(path) {
 }
 
 function pathBounds(path) {
+    if (Array.isArray(path.sub) && path.sub.length) {
+        const boxes = [{ closed: path.closed, nodes: path.nodes }].concat(path.sub).map(function(c) { return pathBounds({ closed: c.closed, nodes: c.nodes }); });
+        const minX = Math.min(...boxes.map(function(b) { return b.minX; })), minY = Math.min(...boxes.map(function(b) { return b.minY; }));
+        const maxX = Math.max(...boxes.map(function(b) { return b.maxX; })), maxY = Math.max(...boxes.map(function(b) { return b.maxY; }));
+        return { minX: minX, minY: minY, maxX: maxX, maxY: maxY, w: maxX - minX, h: maxY - minY };
+    }
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     function add(point) {
         minX = Math.min(minX, point[0]); maxX = Math.max(maxX, point[0]);
@@ -4823,7 +4831,7 @@ function renderPathShape(shape) {
     svg.setAttribute("preserveAspectRatio", "none");
     const element = document.createElementNS(SVG_NS, "path");
     element.setAttribute("d", pathToD(path, 1, 1, 0, 0));
-    element.setAttribute("fill-rule", "evenodd");
+    element.setAttribute("fill-rule", shape.dataset.fillRule === "nonzero" ? "nonzero" : "evenodd");
     let pathFill = fillNone ? "none" : (shape.dataset.color || "#6633ff");
     const pathGradient = fillNone ? null : parseGradient(shape);
     if (pathGradient) pathFill = addEditorGradient(svg, shape, pathGradient);
@@ -4988,13 +4996,27 @@ function renderVectorOverlay() {
 
     // Alvo largo para clicar no traço e criar um nó novo.
     group.appendChild(svgElement("path", {
-        d: pathToD(path, width, height, 0, 0),
+        d: pathToD({ closed: path.closed, nodes: path.nodes }, width, height, 0, 0),
         fill: "none", stroke: "transparent", "stroke-width": 12 * unit, "data-kind": "seg"
     }));
+    (path.sub || []).forEach(function(contour, k) {
+        group.appendChild(svgElement("path", {
+            d: pathToD({ closed: contour.closed, nodes: contour.nodes }, width, height, 0, 0),
+            fill: "none", stroke: "transparent", "stroke-width": 12 * unit, "data-kind": "subseg", "data-contour": k
+        }));
+    });
     group.appendChild(svgElement("path", {
         d: pathToD(path, width, height, 0, 0),
         fill: "none", stroke: "#E9A33B", "stroke-width": 1 * unit, "pointer-events": "none"
     }));
+
+    // Furos, pingos e acentos: os nós dos outros contornos aparecem menores e podem ser arrastados.
+    (path.sub || []).forEach(function(contour, k) {
+        contour.nodes.forEach(function(node, index) {
+            group.appendChild(svgElement("rect", { x: node.x * width - 3 * unit, y: node.y * height - 3 * unit, width: 6 * unit, height: 6 * unit,
+                fill: "#ffffff", stroke: "#C98624", "stroke-width": unit, "data-kind": "subnode", "data-contour": k, "data-index": index }));
+        });
+    });
 
     path.nodes.forEach(function(node, index) {
         const nx = node.x * width;
@@ -5066,7 +5088,7 @@ function exitVectorEdit() {
     const pixels = { closed: edit.path.closed, nodes: toPixels(edit.path.nodes) };
     const subPixels = Array.isArray(edit.path.sub) ? edit.path.sub.map(function(sub) { return { closed: sub.closed, nodes: toPixels(sub.nodes) }; }) : null;
 
-    const bounds = pathBounds(pixels);
+    const bounds = pathBounds(Object.assign({}, pixels, { sub: subPixels }));
     const newWidth = Math.max(bounds.w, 12);
     const newHeight = Math.max(bounds.h, 12);
     const localCenterX = bounds.minX + bounds.w / 2;
@@ -5110,10 +5132,23 @@ function commitVectorPath() {
     renderVectorOverlay();
 }
 
+// Torna o contorno k o principal, onde todas as ferramentas de nó trabalham.
+function activateContour(k) {
+    const path = vectorEdit.path, chosen = path.sub[k];
+    path.sub[k] = { closed: path.closed, nodes: path.nodes };
+    path.closed = chosen.closed;
+    path.nodes = chosen.nodes;
+    vectorEdit.sel = null;
+}
+
 function onOverlayPointerDown(event) {
     if (!vectorEdit) return;
-    const kind = event.target.dataset ? event.target.dataset.kind : null;
+    let kind = event.target.dataset ? event.target.dataset.kind : null;
     if (!kind) return;
+    if (kind === "subnode" || kind === "subseg") {
+        activateContour(Number(event.target.dataset.contour));
+        kind = kind === "subnode" ? "node" : "seg";
+    }
 
     event.stopPropagation();
     event.preventDefault();
@@ -10246,82 +10281,7 @@ if (document.getElementById("textStyleSave")) {
 // ==========================================
 // TEXTO EM CURVAS (Etapa 16)
 // ==========================================
-// O navegador não entrega os contornos das letras. Por isso o texto é desenhado exatamente como será exportado
-// (mesma rotina do SVG), em alta resolução, e o contorno das letras é vetorizado em curvas de Bézier.
-// Resultado: uma forma editável por letra (com furos), agrupadas — aproximação de ~0,25 px, sem hinting da fonte.
-let textOutlineBusy = false;
-async function convertTextToOutlines(shape) {
-    shape = shape || selectedShape;
-    if (textOutlineBusy) return;
-    if (!shape || shape.dataset.type !== "text" || isLocked(shape)) { showNotification("Selecione um texto para converter em curvas."); return; }
-    if (!(shape.dataset.text || "").trim()) { showNotification("O texto está vazio."); return; }
-    textOutlineBusy = true;
-    const saved = { shapes: [], logo: logoPreview.style.display, transparent: transparentBackground.checked, stroke: shape.dataset.textStroke, selected: selectedShape };
-    try {
-        const artW = parseInt(canvas.dataset.artboardWidth || canvas.clientWidth), artH = parseInt(canvas.dataset.artboardHeight || canvas.clientHeight);
-        const scale = Math.max(1, Math.min(4, 4096 / Math.max(artW, artH)));
-        const bounds = getSelectionBounds([shape]);
-        const margin = Math.ceil((parseFloat(shape.dataset.fontSize) || 32) * 0.6) + 4;
-        const x0 = Math.max(0, Math.floor(bounds.left - margin)), y0 = Math.max(0, Math.floor(bounds.top - margin));
-        const x1 = Math.min(artW, Math.ceil(bounds.right + margin)), y1 = Math.min(artH, Math.ceil(bounds.bottom + margin));
-        const sw = x1 - x0, sh = y1 - y0;
-        if (sw < 2 || sh < 2) { showNotification("O texto está fora da prancheta."); return; }
-        // só este texto, sem fundo e sem o contorno (o contorno do texto não entra nas letras)
-        getOrderedShapes().forEach(function(s) { if (s !== shape && s.dataset.hidden !== "true") { s.dataset.hidden = "true"; saved.shapes.push(s); } });
-        logoPreview.style.display = "none";
-        transparentBackground.checked = true;
-        delete shape.dataset.textStroke;
-        const svg = createSVG();
-        const img = await loadImageElement("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
-        const cv = document.createElement("canvas");
-        cv.width = Math.round(sw * scale); cv.height = Math.round(sh * scale);
-        const ctx = cv.getContext("2d", { willReadFrequently: true });
-        ctx.drawImage(img, x0, y0, sw, sh, 0, 0, cv.width, cv.height);
-        const data = ctx.getImageData(0, 0, cv.width, cv.height).data;
-        const mask = new Uint8Array(cv.width * cv.height);
-        let on = 0;
-        for (let i = 0; i < mask.length; i++) if (data[i * 4 + 3] > 127) { mask[i] = 1; on++; }
-        if (!on) { showNotification("Não foi possível desenhar o texto para converter."); return; }
-        const regions = maskToRegions(mask, cv.width, cv.height, x0, y0, scale);
-        const color = shape.dataset.color || "#000000";
-        const layer = Number(shape.dataset.layer) || 2;
-        const name = (shape.dataset.text || "Texto").split("\n")[0].slice(0, 24);
-        const created = [];
-        regions.slice(0, 600).forEach(function(region) {
-            const outer = polygonToPath(region.pts);
-            if (outer.nodes.length < 2) return;
-            outer.sub = region.holes.map(polygonToPath).filter(function(sub) { return sub.nodes.length > 1; });
-            const made = createPathShapeFromPixels(outer, { color: color, fillNone: false, strokeWidth: 0, strokeColor: color, silent: true });
-            made.dataset.layer = String(layer);
-            created.push(made);
-        });
-        if (!created.length) { showNotification("Nenhum contorno foi encontrado."); return; }
-        // restaura o estado temporário antes de mexer na estrutura
-        saved.shapes.forEach(function(s) { delete s.dataset.hidden; });
-        saved.shapes = [];
-        if (saved.stroke !== undefined) shape.dataset.textStroke = saved.stroke;
-        logoPreview.style.display = saved.logo; // antes de gravar o histórico, senão Ctrl+Z exigia dois cliques
-        transparentBackground.checked = saved.transparent;
-        created.forEach(function(made) { shape.parentNode.insertBefore(made, shape); });
-        shape.remove();
-        normalizeLayers();
-        if (created.length > 1) {
-            const gid = newGroupId();
-            created.forEach(function(made, k) { made.dataset.group = gid; made.dataset.name = name + " · " + (k + 1); });
-        } else created[0].dataset.name = name;
-        setExtraSelection(created);
-        recordHistory();
-        showNotification("Texto convertido em " + created.length + (created.length === 1 ? " curva editável" : " curvas editáveis (agrupadas)") + ". Ctrl+Z desfaz.");
-    } catch (error) {
-        showNotification("Não foi possível converter o texto: " + (error && error.message ? error.message : "erro"));
-    } finally {
-        saved.shapes.forEach(function(s) { delete s.dataset.hidden; });
-        if (saved.stroke !== undefined && shape.isConnected) shape.dataset.textStroke = saved.stroke;
-        logoPreview.style.display = saved.logo;
-        transparentBackground.checked = saved.transparent;
-        textOutlineBusy = false;
-    }
-}
+// A conversão (contornos reais do arquivo da fonte) fica em studio-outlines.js.
 if (document.getElementById("textToOutlines")) document.getElementById("textToOutlines").addEventListener("click", function() { convertTextToOutlines(); });
 
 // ==========================================

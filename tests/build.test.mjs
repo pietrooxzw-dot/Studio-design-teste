@@ -11,8 +11,11 @@ const expectedFiles = [
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'index.html', 'manifest.webmanifest', 'pwa.js', 'reliability.js', 'script.js', 'studio-backup.js',
   'studio-fonts.js',
+  'studio-outlines.js',
+  'vendor/opentype.LICENSE.txt',
+  'vendor/opentype.min.js',
   'studio-intelligence.css', 'studio-intelligence.js', 'style.css', 'sw.js',
-];
+].sort();
 const listFiles = async (directory) => (await readdir(directory, { recursive: true, withFileTypes: true }))
   .filter((entry) => entry.isFile())
   .map((entry) => relative(directory, join(entry.parentPath ?? entry.path, entry.name)).split(sep).join('/'))
@@ -49,6 +52,7 @@ test('o build exclui backend, credenciais, dados e arquivos antigos', async (t) 
   await mkdir(join(sourceDir, 'intelligence', 'data'), { recursive: true });
   await mkdir(outputDir);
   await mkdir(join(sourceDir, 'icons'));
+  await mkdir(join(sourceDir, 'vendor'));
   for (const file of expectedFiles) await writeFile(join(sourceDir, file), 'public asset');
   await writeFile(join(sourceDir, 'intelligence', '.env'), 'EXAMPLE_SECRET=private');
   await writeFile(join(sourceDir, 'intelligence', 'data', 'history.json'), '{}');
